@@ -5,23 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>墨築 Novel Studio — 專屬互動小說創作室</title>
 
-  <!-- 專屬字體庫 CDN 載入：芫荽體 (Iansui)、鴻蒙黑體 (HarmonyOS Sans TC)、思源宋體/黑體備援 -->
+  <!-- 專屬字體庫 CDN 載入：芫荽體 (Iansui)、鴻蒙黑體 (HarmonyOS Sans TC)、王漢宗楷書體系 (cwTeXKai)、圓體手寫備援 (cwTeXYen) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/earlyaccess/cwtexkai.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/earlyaccess/cwtexyen.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc@1.0.0/css/harmonyos_sans_tc.min.css" />
-  <!-- 王漢宗顏楷體 / 標楷與原神字體(漢儀文黑) 網路字型與系統優雅降級 -->
+
   <style>
+    /* 原神字體（漢儀文黑） */
     @font-face {
       font-family: 'GenshinFont';
       src: local('HYWenHei-85W'), local('HYWenHei'), local('漢儀文黑-85W'), local('HanYiWenHei-85W'),
            url('https://cdn.jsdelivr.net/gh/TakWolf/fusion-pixel-font@master/docs/fonts/HYWenHei-85W.woff2') format('woff2');
       font-display: swap;
     }
+
+    /* 王漢宗顏楷體繁：優先調用本地王漢宗顏楷體，並以正統楷書字型 cwTeXKai / 標楷體 作為網路備援（不再誤連芫荽體） */
     @font-face {
       font-family: 'WangHanZongYanKai';
-      src: local('王漢宗顏楷體繁'), local('WangHanZongYanKaiTiFan'), local('BiauKai'), local('標楷體'), local('DFKai-SB'),
-           url('https://cdn.jsdelivr.net/gh/ButTaiwan/iansui@main/fonts/ttf/Iansui-Regular.ttf') format('truetype');
+      src: local('王漢宗顏楷體繁'), local('WangHanZongYanKaiTiFan'), local('HanWangYanKai'), local('標楷體'), local('BiauKai'), local('DFKai-SB');
+      font-display: swap;
+    }
+
+    /* 翩翩體繁：優先調用蘋果翩翩體/手札體，若系統未下載可選字型則降級至圓潤手寫風格 cwTeXYen，與原生黑體明顯區隔 */
+    @font-face {
+      font-family: 'HanziPenFallback';
+      src: local('HanziPen TC'), local('翩翩體-繁'), local('HanziPen SC'), local('Hannotate TC'), local('手札體-繁');
       font-display: swap;
     }
   </style>
@@ -116,6 +127,11 @@
     button:hover {
       border-color: var(--border-strong);
       background-color: var(--bg-elevated);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     button.btn-solid {
@@ -263,7 +279,7 @@
 
     .books-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
       gap: 16px;
       margin-bottom: 32px;
     }
@@ -295,14 +311,20 @@
       align-items: flex-start;
     }
 
+    .book-cover-wrap {
+      position: relative;
+      width: 68px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+
     .book-cover {
-      width: 64px;
-      height: 86px;
+      width: 68px;
+      height: 92px;
       border-radius: 6px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-color);
       object-fit: cover;
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -388,12 +410,17 @@
       border-color: var(--text-main);
     }
 
+    .chapter-item.starred-lore {
+      border-left: 3px solid #d9822b;
+    }
+
     .chapter-item-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       margin-bottom: 6px;
+      flex-wrap: wrap;
     }
 
     .chapter-title-link {
@@ -530,7 +557,32 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border-color);
-      padding-bottom: 8px;
+      padding-bottom: 10px;
+      gap: 10px;
+    }
+
+    .char-avatar-lg {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    .char-avatar-xs {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      vertical-align: middle;
     }
 
     .role-pill {
@@ -539,6 +591,7 @@
       border-radius: 99px;
       background: var(--bg-elevated);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .char-field {
@@ -581,6 +634,16 @@
       width: 100%;
     }
 
+    .media-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+    }
+
     /* =========================================================
        視圖三：沉浸寫作室（小說級閱讀排版與寫作工具列）
        ========================================================= */
@@ -595,16 +658,21 @@
       gap: 10px;
     }
 
-    .chapter-heading-wrap {
+    .chapter-nav-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .chapter-heading-wrap h2 {
+    .chapter-select-dropdown {
       font-family: var(--font-reader);
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       font-weight: 700;
+      padding: 5px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      max-width: 320px;
     }
 
     .plot-goal-bar {
@@ -637,6 +705,49 @@
     .plot-goal-done {
       text-decoration: line-through;
       color: var(--text-muted);
+    }
+
+    /* 快速上下跳轉懸浮按鈕（回到最初訊息 / 前往最新消息） */
+    .scroll-jump-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 215px;
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scroll-jump-dock.visible {
+      display: flex;
+    }
+
+    .scroll-jump-btn {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(6px);
+    }
+
+    .scroll-jump-btn:hover {
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+    }
+
+    @media (max-width: 640px) {
+      .scroll-jump-dock {
+        right: 10px;
+        bottom: 230px;
+      }
+      .scroll-jump-btn {
+        padding: 6px 9px;
+        font-size: 0.74rem;
+      }
     }
 
     /* 小說閱讀舞台 */
@@ -776,10 +887,11 @@
       font-size: var(--reader-size);
       line-height: var(--reader-lh);
       margin-bottom: 8px;
+      resize: none;
     }
 
     /* =========================================================
-       底部創作控制台（在場角色勾選器 + 寫作工具列 + 輸入框）
+       底部創作控制台（支援一鍵全螢幕書寫放大模式）
        ========================================================= */
     .composer-dock {
       position: sticky;
@@ -788,6 +900,45 @@
       border-top: 1px solid var(--border-strong);
       padding-top: 12px;
       z-index: 30;
+    }
+
+    /* 全螢幕專注書寫模式 */
+    .composer-dock.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-main);
+      border-top: none;
+    }
+
+    .composer-dock.fullscreen-mode .composer-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+
+    .composer-dock.fullscreen-mode .composer-textarea {
+      flex: 1;
+      max-height: none;
+      min-height: 200px;
+      font-size: calc(var(--reader-size) + 1px);
+      line-height: 1.95;
+    }
+
+    .composer-dock.fullscreen-mode .active-cast-bar,
+    .composer-dock.fullscreen-mode .suggestions-tray,
+    .composer-dock.fullscreen-mode .loading-bar {
+      max-width: 900px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .active-cast-bar {
@@ -854,12 +1005,12 @@
       box-shadow: var(--shadow-sm);
     }
 
+    /* 取消右下角自由拉開（resize: none），改為固定舒適高度＋全螢幕按鈕 */
     .composer-textarea {
       width: 100%;
       border: none;
-      resize: vertical;
-      min-height: 68px;
-      max-height: 240px;
+      resize: none;
+      height: 76px;
       font-family: var(--font-reader);
       font-size: 0.98rem;
       line-height: 1.7;
@@ -915,7 +1066,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 12px;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       max-height: 88vh;
       overflow-y: auto;
       padding: 22px;
@@ -1060,22 +1211,39 @@
 
     <div class="studio-tabs">
       <button class="studio-tab active" data-stab="cast" onclick="switchStudioTab('cast')">👥 全角色人格設定卡</button>
-      <button class="studio-tab" data-stab="world" onclick="switchStudioTab('world')">🏰 故事背景與開場情境</button>
+      <button class="studio-tab" data-stab="world" onclick="switchStudioTab('world')">🏰 故事背景與封面設定</button>
       <button class="studio-tab" data-stab="lore" onclick="switchStudioTab('lore')">📖 關鍵字書與置頂筆記</button>
     </div>
 
     <!-- 分頁 1：全角色人格設定卡 -->
     <div id="stab-cast" class="studio-panel">
-      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span class="hint-text">包含主控與所有配角。越清楚填寫「說話口吻」與「性格底線」，群像劇越不會串角色。</span>
         <button class="btn-solid btn-sm" onclick="openCharacterModal()">＋ 新增角色卡</button>
       </div>
       <div class="cast-grid" id="castGrid"></div>
     </div>
 
-    <!-- 分頁 2：故事背景與開場情境 -->
+    <!-- 分頁 2：故事背景與封面設定 -->
     <div id="stab-world" class="studio-panel" style="display:none;">
       <div class="panel-box">
+        <div class="form-group">
+          <label>小說封面圖片（支援 AI 一鍵生成、上傳圖片或貼上網址）</label>
+          <div class="media-preview-row">
+            <img id="studioCoverPreview" src="" alt="封面預覽" class="book-cover" style="display:none;" />
+            <div id="studioCoverPlaceholder" class="book-cover">封</div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-solid btn-sm" id="genCoverBtn" onclick="generateBookCoverAI()">🎨 AI 生成小說封面</button>
+                <button type="button" class="btn-sm" onclick="document.getElementById('coverUploadInput').click()">📁 上傳圖片</button>
+                <input type="file" id="coverUploadInput" accept="image/*" style="display:none" onchange="handleCoverUpload(event)" />
+                <button type="button" class="btn-sm" onclick="clearBookCover()">清除封面</button>
+              </div>
+              <input type="text" id="editProjectCoverUrl" placeholder="或直接貼上封面圖片網址 (https://...)" oninput="previewCoverFromInput()" />
+            </div>
+          </div>
+        </div>
+
         <div class="form-group">
           <label>作品標題</label>
           <input type="text" id="editProjectTitle" />
@@ -1096,7 +1264,7 @@
           <label>第一章預設開場情境（Opening Scene）</label>
           <textarea id="editOpeningScene" rows="6"></textarea>
         </div>
-        <button class="btn-solid" onclick="saveWorldSettings()">💾 儲存世界觀設定</button>
+        <button class="btn-solid" onclick="saveWorldSettings()">💾 儲存世界觀與封面設定</button>
       </div>
     </div>
 
@@ -1117,7 +1285,7 @@
         <div class="panel-box-header">
           <div>
             <div class="panel-box-title">📖 關鍵字書（Lorebook）</div>
-            <div class="hint-text">僅當劇情提到設定的關鍵字時才動態載入，避免 AI 一次讀太多設定而混亂</div>
+            <div class="hint-text">平時依關鍵字動態載入；點擊「★ 標記星號」可將重要設定設為全劇常駐核心記憶</div>
           </div>
           <button class="btn-solid btn-sm" onclick="openLoreModal()">＋ 新增詞條</button>
         </div>
@@ -1131,14 +1299,17 @@
        ========================================================= -->
   <main id="view-writing" class="view-container writing-view">
     <div class="writing-header">
-      <div class="chapter-heading-wrap">
-        <button class="btn-sm" onclick="switchView('bookshelf')">◂ 目錄</button>
-        <h2 id="activeChapterTitle">第一章</h2>
-        <button class="btn-sm" onclick="renameCurrentChapter()" title="修改章節名稱與百字摘要">✏️ 章節資訊</button>
+      <div class="chapter-nav-group">
+        <button class="btn-sm" onclick="switchView('bookshelf')" title="返回作品書架與目錄">◂ 目錄</button>
+        <button class="btn-sm" id="prevChapterBtn" onclick="navigateChapter(-1)" title="切換至上一章">◀ 上一章</button>
+        <select id="writingChapterSwitcher" class="chapter-select-dropdown" onchange="switchChapterById(this.value)" title="快速切換章節或平行分支"></select>
+        <button class="btn-sm" id="nextChapterBtn" onclick="navigateChapter(1)" title="切換至下一章">下一章 ▶</button>
+        <button class="btn-sm" onclick="renameCurrentChapter()" title="修改章節名稱與百字摘要">✏️</button>
       </div>
 
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-sm" onclick="branchFromCurrentChapter()" title="複製目前進度建立平行故事線">⑂ 建立分支</button>
+        <button class="btn-sm" onclick="createNewChapter()" title="新增並前往下一個章節">＋ 下一章</button>
+        <button class="btn-sm" onclick="branchFromCurrentChapter()" title="複製目前進度建立平行故事分支">⑂ 建立分支</button>
         <button class="btn-sm" onclick="exportChapterText('txt')">匯出 TXT</button>
         <button class="btn-sm" onclick="exportChapterText('md')">匯出 MD</button>
       </div>
@@ -1157,7 +1328,7 @@
     <div id="novelStage" class="novel-stage mode-novel"></div>
 
     <!-- 底部創作控制台 -->
-    <div class="composer-dock">
+    <div class="composer-dock" id="composerDock">
       <!-- 防串角：當前在場角色勾選器 -->
       <div class="active-cast-bar">
         <span class="active-cast-label">當前在場：</span>
@@ -1190,6 +1361,7 @@
           </div>
 
           <div class="tool-group">
+            <button class="btn-sm" id="toggleFullscreenComposerBtn" onclick="toggleComposerFullscreen()" title="將書寫版面放大為全螢幕專注模式">⛶ 全螢幕書寫</button>
             <button class="btn-sm" id="stopStreamBtn" style="display:none; color:#c83e4d; border-color:#c83e4d;" onclick="abortCurrentStream()">⏹ 停止生成</button>
             <button class="btn-solid" id="submitTurnBtn" onclick="submitTurn()">推進劇情 ▸</button>
           </div>
@@ -1197,6 +1369,12 @@
       </div>
     </div>
   </main>
+
+  <!-- 快速跳轉懸浮按鈕（回到最初訊息 / 前往最新消息） -->
+  <div class="scroll-jump-dock" id="scrollJumpDock">
+    <button class="scroll-jump-btn" onclick="scrollToFirstTurn()" title="捲動至本章第一則訊息">⤒ 回到最初訊息</button>
+    <button class="scroll-jump-btn" onclick="scrollToLatestTurn()" title="捲動至本章最新訊息">⤓ 前往最新消息</button>
+  </div>
 
   <!-- =========================================================
        模態視窗 1：閱讀與排版設定（6 款字體、雙模式、字級行距）
@@ -1229,9 +1407,9 @@
         <div class="option-pills" id="fontPills">
           <button class="pill-btn active" data-font='-apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", sans-serif' onclick="setReaderFont(this)">系統字體（Apple 原生）</button>
           <button class="pill-btn" data-font='"Iansui", "芫荽", cursive' onclick="setReaderFont(this)">芫荽體</button>
-          <button class="pill-btn" data-font='"HanziPen TC", "翩翩體-繁", "PingFang TC", cursive' onclick="setReaderFont(this)">翩翩體</button>
+          <button class="pill-btn" data-font='"HanziPenFallback", "HanziPen TC", "翩翩體-繁", "cwTeXYen", "Yuanti TC", cursive' onclick="setReaderFont(this)">翩翩體</button>
           <button class="pill-btn" data-font='"GenshinFont", "HYWenHei-85W", "Noto Sans TC", sans-serif' onclick="setReaderFont(this)">原神字體（漢儀文黑）</button>
-          <button class="pill-btn" data-font='"WangHanZongYanKai", "BiauKai", "標楷體", "DFKai-SB", serif' onclick="setReaderFont(this)">王漢宗顏楷體</button>
+          <button class="pill-btn" data-font='"WangHanZongYanKai", "cwTeXKai", "BiauKai", "標楷體", "DFKai-SB", serif' onclick="setReaderFont(this)">王漢宗顏楷體</button>
           <button class="pill-btn" data-font='"HarmonyOS Sans TC", "HarmonyOS Sans", "Noto Sans TC", sans-serif' onclick="setReaderFont(this)">鴻蒙黑體</button>
         </div>
       </div>
@@ -1325,7 +1503,7 @@
       <div class="form-group">
         <label>Gemini API Key（必填，僅儲存於你的瀏覽器本地）</label>
         <input type="password" id="geminiApiKeyInput" placeholder="貼上 AIza... 開頭的 Gemini API Key" onchange="saveApiKey()" />
-        <span class="hint-text">已啟用 SSE 即時逐字串流輸出、虛構文學寬鬆過濾（BLOCK_NONE）與尖峰塞車自動備援切換。</span>
+        <span class="hint-text">已啟用 SSE 即時逐字串流輸出、AI 封面/頭像生成、虛構文學寬鬆過濾（BLOCK_NONE）與尖峰自動備援。</span>
       </div>
 
       <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 0;" />
@@ -1345,7 +1523,7 @@
   </div>
 
   <!-- =========================================================
-       模態視窗 4：新增 / 編輯角色人格設定卡
+       模態視窗 4：新增 / 編輯角色人格設定卡（含頭像生成與上傳）
        ========================================================= -->
   <div class="modal-backdrop" id="charModal" onclick="if(event.target===this) closeModal('charModal')">
     <div class="modal-card">
@@ -1354,6 +1532,23 @@
         <button class="btn-sm" onclick="closeModal('charModal')">✕</button>
       </div>
       <input type="hidden" id="charEditId" />
+
+      <div class="form-group">
+        <label>角色頭像／立繪（支援 AI 生成、上傳圖片或貼上網址）</label>
+        <div class="media-preview-row">
+          <img id="charAvatarPreview" src="" alt="頭像預覽" class="char-avatar-lg" style="display:none;" />
+          <div id="charAvatarPlaceholder" class="char-avatar-lg">角</div>
+          <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-solid btn-sm" id="genCharAvatarBtn" onclick="generateCharAvatarAI()">🎨 AI 生成角色頭像</button>
+              <button type="button" class="btn-sm" onclick="document.getElementById('avatarUploadInput').click()">📁 上傳頭像</button>
+              <input type="file" id="avatarUploadInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(event)" />
+              <button type="button" class="btn-sm" onclick="clearCharAvatar()">清除</button>
+            </div>
+            <input type="text" id="charAvatarUrl" placeholder="或貼上頭像圖片網址 (https://...)" oninput="previewAvatarFromInput()" />
+          </div>
+        </div>
+      </div>
 
       <div class="form-grid">
         <div class="form-group">
@@ -1416,7 +1611,6 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // 專屬 Firebase 連線設定
     const firebaseConfig = {
       apiKey: "AIzaSyCthCPxcpea8plF_T7I12W7evw93tarPuw",
       authDomain: "novel-studio-56745.firebaseapp.com",
@@ -1493,7 +1687,6 @@
       if (auth) await signOut(auth);
     };
 
-    // 將單一專案同步至 Firestore（以專案為單位儲存，兼顧速度與 1MB 結構安全）
     window.syncProjectToCloud = async (project) => {
       if (!db || !currentUser || !project) return;
       const dot = document.getElementById("cloudDot");
@@ -1591,6 +1784,7 @@
             name: "莉莉絲·羅賽爾",
             title: "羅賽爾公爵千金（主控）",
             ageHeight: "18歲 / 163cm",
+            avatarUrl: "",
             appearance: "酒紅色長捲髮與翡翠綠眼眸，平日習慣穿著華麗繁複的宮廷禮服，重生後刻意換上素雅簡約的衣裙。",
             personality: "前世驕縱衝動，重生後變得冷靜內斂、懂得察言觀色，對家人懷抱深沉愧疚，面對權謀試探不再輕易落入陷阱。",
             speechStyle: "語氣平靜溫和、禮數周全，不再尖酸刻薄，說話留有餘地。",
@@ -1602,6 +1796,7 @@
             name: "亞歷山大·羅賽爾",
             title: "羅賽爾公爵（父親）",
             ageHeight: "48歲 / 186cm",
+            avatarUrl: "",
             appearance: "深黑髮夾雜銀絲、銳利的藍眸，常穿深色貴族常服，氣場威嚴沉穩。",
             personality: "曾經無底線溺愛女兒，如今因她的種種惡行心灰意冷，決定嚴厲管教以保全家族名譽，實則內心仍深愛女兒。",
             speechStyle: "低沉威嚴、言簡意賅，習慣以一家之主的口吻審視與質問。",
@@ -1613,6 +1808,7 @@
             name: "卡西爾·羅賽爾",
             title: "羅賽爾少公爵（兄長）",
             ageHeight: "25歲 / 185cm",
+            avatarUrl: "",
             appearance: "黑髮藍眼，輪廓俊美冷峻，總穿著剪裁俐落的藍色正裝。",
             personality: "本質上是個深沉的大妹控，以前無底線縱容妹妹，如今對她的跋扈感到無奈與厭煩，嘴硬心軟。",
             speechStyle: "語氣帶著冷笑與嘲諷，話裡帶刺，但行動上總是不自覺留意妹妹的身體狀況。",
@@ -1624,6 +1820,7 @@
             name: "雷恩·馮·埃爾哈特",
             title: "帝國皇太子",
             ageHeight: "21歲 / 183cm",
+            avatarUrl: "",
             appearance: "金髮藍眼，相貌出眾，總穿著純白鑲金邊的皇室正裝。",
             personality: "溫和有禮但極度護短，討厭粗魯與虛偽之人，對聖女莉潔極為保護，對莉莉絲抱持高度戒備與厭惡。",
             speechStyle: "表面維持皇室優雅禮儀，實則字字疏離冷淡，善用外交辭令敲打對手。",
@@ -1635,6 +1832,7 @@
             name: "賽德里克·馮·埃爾哈特",
             title: "帝國二王子",
             ageHeight: "20歲 / 183cm",
+            avatarUrl: "",
             appearance: "白髮紅眼，總穿著紅黑相間、略顯鬆垮的華服，神態放浪不羈。",
             personality: "看似玩世不恭、流連花叢，實則敏銳洞察人心，對宮廷裡的偽裝嗤之以鼻，反而對重生後反差極大的莉莉絲產生興致。",
             speechStyle: "慵懶隨性、喜歡調侃與看熱鬧，語氣輕佻卻一針見血。",
@@ -1646,6 +1844,7 @@
             name: "莉潔",
             title: "神殿聖女",
             ageHeight: "19歲 / 165cm",
+            avatarUrl: "",
             appearance: "銀髮碧眼，常穿純白聖女袍，氣質純淨溫柔。",
             personality: "善良堅韌，心思細膩，目前雖因落水事件害怕莉莉絲，卻也是最容易察覺她內心悲傷與真誠的人。",
             speechStyle: "輕聲細語、真誠謙和，習慣替他人著想。",
@@ -1656,12 +1855,14 @@
           {
             id: "lore_01",
             keywords: "噴泉池,宴會,落水,譴責信",
-            content: "三天前皇宮春季宴會上，聖女莉潔跌入噴泉池導致高燒，現場所有貴族都認定是莉莉絲惡意推人。神殿與皇太子已正式向羅賽爾公爵府發出譴責信。"
+            content: "三天前皇宮春季宴會上，聖女莉潔跌入噴泉池導致高燒，現場所有貴族都認定是莉莉絲惡意推人。神殿與皇太子已正式向羅賽爾公爵府發出譴責信。",
+            starred: true
           },
           {
             id: "lore_02",
             keywords: "羅賽爾公爵府,羅賽爾",
-            content: "帝國唯一世襲大公爵家族，掌握北方邊境軍權與礦脈，與皇室之間存在微妙的權力制衡關係。"
+            content: "帝國唯一世襲大公爵家族，掌握北方邊境軍權與礦脈，與皇室之間存在微妙的權力制衡關係。",
+            starred: false
           }
         ],
         timeline: [
@@ -1731,6 +1932,7 @@
     };
 
     let activeAbortController = null;
+    let isComposerFullscreen = false;
 
     function initApp() {
       const savedData = localStorage.getItem("mozhu_novel_studio_v1");
@@ -1760,6 +1962,11 @@
         window.appState.prefs.model = "gemini-3.5-pro";
       }
 
+      // 遷移舊版字體字串，確保王漢宗顏楷體與翩翩體對應新版定義
+      if (window.appState.prefs.fontFamily && window.appState.prefs.fontFamily.includes("HanziPen TC") && !window.appState.prefs.fontFamily.includes("HanziPenFallback")) {
+        window.appState.prefs.fontFamily = '"HanziPenFallback", "HanziPen TC", "翩翩體-繁", "cwTeXYen", "Yuanti TC", cursive';
+      }
+
       const savedKey = localStorage.getItem("mozhu_gemini_api_key");
       if (savedKey) document.getElementById("geminiApiKeyInput").value = savedKey;
 
@@ -1768,7 +1975,11 @@
     }
 
     window.saveLocalState = (triggerCloud = true) => {
-      localStorage.setItem("mozhu_novel_studio_v1", JSON.stringify(window.appState));
+      try {
+        localStorage.setItem("mozhu_novel_studio_v1", JSON.stringify(window.appState));
+      } catch (e) {
+        console.warn("本地儲存空間提醒：", e);
+      }
       if (triggerCloud && window.syncProjectToCloud) {
         const proj = getActiveProject();
         if (proj) window.syncProjectToCloud(proj);
@@ -1786,7 +1997,7 @@
     }
 
     /* =========================================================
-       視圖與主題切換
+       視圖、主題與快速跳轉控制
        ========================================================= */
     function switchView(viewName) {
       document.querySelectorAll(".view-container").forEach(el => el.classList.remove("active"));
@@ -1795,9 +2006,34 @@
       document.getElementById(`view-${viewName}`).classList.add("active");
       document.querySelector(`.nav-tab[data-view="${viewName}"]`).classList.add("active");
 
+      const jumpDock = document.getElementById("scrollJumpDock");
+      if (viewName === "writing") {
+        jumpDock.classList.add("visible");
+        renderWritingRoom();
+      } else {
+        jumpDock.classList.remove("visible");
+        if (isComposerFullscreen) toggleComposerFullscreen();
+      }
+
       if (viewName === "bookshelf") renderBookshelf();
       if (viewName === "studio") renderStudio();
-      if (viewName === "writing") renderWritingRoom();
+    }
+
+    function scrollToFirstTurn() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function scrollToLatestTurn() {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+    }
+
+    function toggleComposerFullscreen() {
+      const dock = document.getElementById("composerDock");
+      const btn = document.getElementById("toggleFullscreenComposerBtn");
+      isComposerFullscreen = !isComposerFullscreen;
+      dock.classList.toggle("fullscreen-mode", isComposerFullscreen);
+      btn.textContent = isComposerFullscreen ? "🗗 退出全螢幕" : "⛶ 全螢幕書寫";
+      document.getElementById("composerInput").focus();
     }
 
     function applyVisualPrefs() {
@@ -1902,6 +2138,200 @@
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     /* =========================================================
+       圖片壓縮與 AI 圖片生成引擎（書本封面 & 角色頭像）
+       ========================================================= */
+    function compressImageDataUrl(dataUrl, maxWidth, maxHeight, quality = 0.82) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function handleCoverUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const compressed = await compressImageDataUrl(e.target.result, 360, 480, 0.82);
+        document.getElementById("editProjectCoverUrl").value = compressed;
+        previewCoverFromInput();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewCoverFromInput() {
+      const url = document.getElementById("editProjectCoverUrl").value.trim();
+      const img = document.getElementById("studioCoverPreview");
+      const ph = document.getElementById("studioCoverPlaceholder");
+      if (url) {
+        img.src = url;
+        img.style.display = "block";
+        ph.style.display = "none";
+      } else {
+        img.style.display = "none";
+        ph.style.display = "flex";
+      }
+    }
+
+    function clearBookCover() {
+      document.getElementById("editProjectCoverUrl").value = "";
+      previewCoverFromInput();
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const compressed = await compressImageDataUrl(e.target.result, 256, 256, 0.82);
+        document.getElementById("charAvatarUrl").value = compressed;
+        previewAvatarFromInput();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewAvatarFromInput() {
+      const url = document.getElementById("charAvatarUrl").value.trim();
+      const img = document.getElementById("charAvatarPreview");
+      const ph = document.getElementById("charAvatarPlaceholder");
+      if (url) {
+        img.src = url;
+        img.style.display = "block";
+        ph.style.display = "none";
+      } else {
+        img.style.display = "none";
+        ph.style.display = "flex";
+      }
+    }
+
+    function clearCharAvatar() {
+      document.getElementById("charAvatarUrl").value = "";
+      previewAvatarFromInput();
+    }
+
+    async function generateImageWithGemini(promptText, aspectRatio = "3:4") {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return null;
+
+      // 優先嘗試 Imagen 3 / 4 API，若帳號不支援則自動降級使用 Gemini 原生多模態生圖
+      const imagenModels = ["imagen-3.0-generate-002", "imagen-4.0-generate-001"];
+      for (const m of imagenModels) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${m}:predict?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                instances: [{ prompt: promptText }],
+                parameters: { sampleCount: 1, aspectRatio }
+              })
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+            if (b64) return `data:image/png;base64,${b64}`;
+          }
+        } catch (_) {}
+      }
+
+      // 備援方案：使用 Gemini Flash Image 原生多模態輸出
+      const geminiImgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
+      for (const gm of geminiImgModels) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { responseModalities: ["IMAGE"] }
+              })
+            }
+          );
+          if (res.ok) {
+            const data = await res.json();
+            const parts = data.candidates?.[0]?.content?.parts || [];
+            const imgPart = parts.find(p => p.inlineData?.data);
+            if (imgPart) {
+              const mime = imgPart.inlineData.mimeType || "image/png";
+              return `data:${mime};base64,${imgPart.inlineData.data}`;
+            }
+          }
+        } catch (_) {}
+      }
+
+      throw new Error("目前你的 Gemini API Key 尚未開通 AI 生圖權限（或暫時滿載），建議可先使用「📁 上傳圖片」或貼上圖片網址！");
+    }
+
+    async function generateBookCoverAI() {
+      const btn = document.getElementById("genCoverBtn");
+      const title = document.getElementById("editProjectTitle").value.trim() || "奇幻小說";
+      const tags = document.getElementById("editProjectTags").value.trim();
+      const bg = document.getElementById("editWorldBackground").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "🎨 繪製封面中...";
+
+      try {
+        const prompt = `High quality light novel book cover illustration, aesthetic anime/manhwa painterly style, atmospheric lighting, no text or watermark. Theme: ${title}. Tags: ${tags}. Story setting: ${bg.slice(0, 300)}`;
+        const rawDataUrl = await generateImageWithGemini(prompt, "3:4");
+        if (rawDataUrl) {
+          const compressed = await compressImageDataUrl(rawDataUrl, 360, 480, 0.84);
+          document.getElementById("editProjectCoverUrl").value = compressed;
+          previewCoverFromInput();
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎨 AI 生成小說封面";
+      }
+    }
+
+    async function generateCharAvatarAI() {
+      const btn = document.getElementById("genCharAvatarBtn");
+      const name = document.getElementById("charName").value.trim() || "角色";
+      const title = document.getElementById("charTitle").value.trim();
+      const appearance = document.getElementById("charAppearance").value.trim();
+      const personality = document.getElementById("charPersonality").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "🎨 繪製頭像中...";
+
+      try {
+        const prompt = `Exquisite anime/manhwa character portrait avatar, upper body close-up, expressive eyes, detailed outfit, soft cinematic lighting, clean background, no text. Character: ${name} (${title}). Appearance: ${appearance}. Vibe: ${personality.slice(0, 180)}`;
+        const rawDataUrl = await generateImageWithGemini(prompt, "1:1");
+        if (rawDataUrl) {
+          const compressed = await compressImageDataUrl(rawDataUrl, 256, 256, 0.84);
+          document.getElementById("charAvatarUrl").value = compressed;
+          previewAvatarFromInput();
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎨 AI 生成角色頭像";
+      }
+    }
+
+    /* =========================================================
        渲染：作品書架 & 章節時間線總覽
        ========================================================= */
     window.renderAll = () => {
@@ -1933,7 +2363,7 @@
 
         card.innerHTML = `
           <div class="book-card-top">
-            ${coverHtml}
+            <div class="book-cover-wrap">${coverHtml}</div>
             <div class="book-meta">
               <h3>${escapeHtml(proj.title)}</h3>
               <div class="tag-list">${tagsHtml}</div>
@@ -1943,7 +2373,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--text-muted); border-top:1px solid var(--border-color); padding-top:8px;">
             <span>共 ${proj.chapters.length} 個章節 · ${proj.characters.length} 位角色</span>
             <div style="display:flex; gap:6px;">
-              <button class="btn-sm" onclick="event.stopPropagation(); window.appState.activeProjectId='${proj.id}'; switchView('studio')">設定庫</button>
+              <button class="btn-sm" onclick="event.stopPropagation(); window.appState.activeProjectId='${proj.id}'; switchView('studio'); switchStudioTab('world');">封面/設定</button>
               <button class="btn-solid btn-sm" onclick="event.stopPropagation(); window.appState.activeProjectId='${proj.id}'; window.appState.activeChapterId='${proj.chapters[0]?.id || ""}'; switchView('writing')">繼續寫作</button>
             </div>
           </div>
@@ -2035,6 +2465,7 @@
             name: "女主角（主控）",
             title: "故事主角",
             ageHeight: "",
+            avatarUrl: "",
             appearance: "",
             personality: "冷靜敏銳，擁有獨立思考能力。",
             speechStyle: "自然克制",
@@ -2083,6 +2514,11 @@
       if (!title || !title.trim()) return;
       const summary = prompt("請輸入本章百字前情提要（可稍後再補寫）：", "");
 
+      const prevCh = getActiveChapter();
+      const inheritedCast = prevCh?.activeCastIds
+        ? [...prevCh.activeCastIds]
+        : proj.characters.filter(c => c.roleType !== "mc").slice(0, 2).map(c => c.id);
+
       const newCh = {
         id: "ch_" + Date.now(),
         order: nextNum,
@@ -2091,7 +2527,7 @@
         summary: (summary || "").trim(),
         plotGoal: "",
         goalDone: false,
-        activeCastIds: proj.characters.filter(c => c.roleType !== "mc").slice(0, 2).map(c => c.id),
+        activeCastIds: inheritedCast,
         turns: []
       };
 
@@ -2099,6 +2535,24 @@
       window.appState.activeChapterId = newCh.id;
       saveLocalState(true);
       switchView("writing");
+    }
+
+    function switchChapterById(chId) {
+      if (!chId) return;
+      window.appState.activeChapterId = chId;
+      saveLocalState(false);
+      renderWritingRoom();
+      scrollToFirstTurn();
+    }
+
+    function navigateChapter(delta) {
+      const proj = getActiveProject();
+      if (!proj || !proj.chapters.length) return;
+      const idx = proj.chapters.findIndex(c => c.id === window.appState.activeChapterId);
+      const targetIdx = idx + delta;
+      if (targetIdx >= 0 && targetIdx < proj.chapters.length) {
+        switchChapterById(proj.chapters[targetIdx].id);
+      }
     }
 
     function editChapterMetaById(chId) {
@@ -2134,7 +2588,7 @@
       window.appState.activeChapterId = cloned.id;
       saveLocalState(true);
       renderWritingRoom();
-      alert(`已從此處建立平行分支「${cloned.branchName}」，你可以放心測試不同劇情走向！`);
+      alert(`已從此處建立平行分支「${cloned.branchName}」，你可以直接透過上方章節選單在主線與分支間自由切換！`);
     }
 
     function addTimelineNodePrompt() {
@@ -2184,7 +2638,7 @@
     }
 
     /* =========================================================
-       渲染：創作工作室（角色卡、世界觀、關鍵字書）
+       渲染：創作工作室（角色卡、世界觀與封面、關鍵字書星號）
        ========================================================= */
     function switchStudioTab(tabName) {
       document.querySelectorAll(".studio-tab").forEach(b => b.classList.toggle("active", b.dataset.stab === tabName));
@@ -2197,6 +2651,10 @@
       if (!proj) return;
 
       document.getElementById("studioProjectHeading").textContent = `創作工作室 — 《${proj.title}》`;
+      document.getElementById("editProjectCoverUrl").value = proj.coverUrl || "";
+      document.getElementById("studioCoverPlaceholder").textContent = proj.title.slice(0, 1);
+      previewCoverFromInput();
+
       document.getElementById("editProjectTitle").value = proj.title || "";
       document.getElementById("editProjectTags").value = (proj.tags || []).join(", ");
       document.getElementById("editWorldBackground").value = proj.worldBackground || "";
@@ -2211,11 +2669,18 @@
       proj.characters.forEach(c => {
         const card = document.createElement("div");
         card.className = "char-card";
+        const avatarHtml = c.avatarUrl
+          ? `<img src="${escapeHtml(c.avatarUrl)}" class="char-avatar-lg" alt="頭像" />`
+          : `<div class="char-avatar-lg">${escapeHtml(c.name.slice(0, 1))}</div>`;
+
         card.innerHTML = `
           <div class="char-card-header">
-            <div>
-              <strong style="font-size:1.02rem;">${escapeHtml(c.name)}</strong>
-              <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(c.title || "")} ${c.ageHeight ? `· ${escapeHtml(c.ageHeight)}` : ""}</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${avatarHtml}
+              <div>
+                <strong style="font-size:1.02rem;">${escapeHtml(c.name)}</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(c.title || "")} ${c.ageHeight ? `· ${escapeHtml(c.ageHeight)}` : ""}</div>
+              </div>
             </div>
             <span class="role-pill">${roleMap[c.roleType] || "角色"}</span>
           </div>
@@ -2224,12 +2689,13 @@
           ${c.speechStyle ? `<div class="char-field"><span>說話口吻：</span>${escapeHtml(c.speechStyle)}</div>` : ""}
           ${c.secret ? `<div class="char-field"><span>態度與秘密：</span>${escapeHtml(c.secret)}</div>` : ""}
           <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end;">
-            <button class="btn-sm" onclick="openCharacterModal('${c.id}')">✏️ 修改設定</button>
+            <button class="btn-sm" onclick="openCharacterModal('${c.id}')">✏️ 修改設定 / 頭像</button>
           </div>
         `;
         grid.appendChild(card);
       });
 
+      // 渲染關鍵字書（支援 ★ 星號常駐標記）
       const loreList = document.getElementById("loreListContainer");
       loreList.innerHTML = "";
       if (!proj.lorebook || proj.lorebook.length === 0) {
@@ -2237,11 +2703,15 @@
       } else {
         proj.lorebook.forEach((item, idx) => {
           const div = document.createElement("div");
-          div.className = "chapter-item";
+          div.className = `chapter-item ${item.starred ? "starred-lore" : ""}`;
           div.innerHTML = `
             <div class="chapter-item-header">
-              <strong>觸發關鍵字：${escapeHtml(item.keywords)}</strong>
-              <button class="btn-sm" onclick="deleteLoreEntry(${idx})">🗑️ 刪除</button>
+              <strong>${item.starred ? "★ " : ""}觸發關鍵字：${escapeHtml(item.keywords)}</strong>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-sm ${item.starred ? "btn-solid" : ""}" onclick="toggleLoreStar(${idx})" title="標記星號後，此設定無需關鍵字也會常駐置頂給 AI">${item.starred ? "★ 已標記常駐" : "☆ 標記星號"}</button>
+                <button class="btn-sm" onclick="editLoreEntry(${idx})">✏️ 編輯</button>
+                <button class="btn-sm" onclick="deleteLoreEntry(${idx})">🗑️ 刪除</button>
+              </div>
             </div>
             <div class="chapter-summary" style="margin-bottom:0;">${escapeHtml(item.content)}</div>
           `;
@@ -2262,6 +2732,8 @@
         document.getElementById("charName").value = c.name || "";
         document.getElementById("charTitle").value = c.title || "";
         document.getElementById("charAgeHeight").value = c.ageHeight || "";
+        document.getElementById("charAvatarUrl").value = c.avatarUrl || "";
+        document.getElementById("charAvatarPlaceholder").textContent = c.name.slice(0, 1);
         document.getElementById("charAppearance").value = c.appearance || "";
         document.getElementById("charPersonality").value = c.personality || "";
         document.getElementById("charSpeechStyle").value = c.speechStyle || "";
@@ -2274,12 +2746,15 @@
         document.getElementById("charName").value = "";
         document.getElementById("charTitle").value = "";
         document.getElementById("charAgeHeight").value = "";
+        document.getElementById("charAvatarUrl").value = "";
+        document.getElementById("charAvatarPlaceholder").textContent = "角";
         document.getElementById("charAppearance").value = "";
         document.getElementById("charPersonality").value = "";
         document.getElementById("charSpeechStyle").value = "";
         document.getElementById("charSecret").value = "";
         delBtn.style.display = "none";
       }
+      previewAvatarFromInput();
       openModal("charModal");
     }
 
@@ -2298,6 +2773,7 @@
         name,
         title: document.getElementById("charTitle").value.trim(),
         ageHeight: document.getElementById("charAgeHeight").value.trim(),
+        avatarUrl: document.getElementById("charAvatarUrl").value.trim(),
         appearance: document.getElementById("charAppearance").value.trim(),
         personality: document.getElementById("charPersonality").value.trim(),
         speechStyle: document.getElementById("charSpeechStyle").value.trim(),
@@ -2330,6 +2806,7 @@
 
     function saveWorldSettings() {
       const proj = getActiveProject();
+      proj.coverUrl = document.getElementById("editProjectCoverUrl").value.trim();
       proj.title = document.getElementById("editProjectTitle").value.trim() || proj.title;
       proj.tags = document.getElementById("editProjectTags").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
       proj.worldBackground = document.getElementById("editWorldBackground").value.trim();
@@ -2337,7 +2814,8 @@
       proj.openingScene = document.getElementById("editOpeningScene").value.trim();
       saveLocalState(true);
       renderStudio();
-      alert("故事背景與開場設定已儲存！");
+      renderBookshelf();
+      alert("故事背景與封面設定已儲存！");
     }
 
     function saveUserNotes() {
@@ -2353,7 +2831,28 @@
       const content = prompt("請輸入對應的世界觀設定內容：");
       if (!content || !content.trim()) return;
       const proj = getActiveProject();
-      proj.lorebook.push({ id: "lore_" + Date.now(), keywords: keywords.trim(), content: content.trim() });
+      proj.lorebook.push({ id: "lore_" + Date.now(), keywords: keywords.trim(), content: content.trim(), starred: false });
+      saveLocalState(true);
+      renderStudio();
+    }
+
+    function editLoreEntry(idx) {
+      const proj = getActiveProject();
+      const item = proj.lorebook[idx];
+      if (!item) return;
+      const newKw = prompt("修改觸發關鍵字：", item.keywords);
+      if (newKw === null) return;
+      const newContent = prompt("修改設定內容：", item.content);
+      if (newContent === null) return;
+      item.keywords = newKw.trim() || item.keywords;
+      item.content = newContent.trim() || item.content;
+      saveLocalState(true);
+      renderStudio();
+    }
+
+    function toggleLoreStar(idx) {
+      const proj = getActiveProject();
+      proj.lorebook[idx].starred = !proj.lorebook[idx].starred;
       saveLocalState(true);
       renderStudio();
     }
@@ -2367,22 +2866,36 @@
     }
 
     /* =========================================================
-       渲染：沉浸寫作室（雙色台詞高亮、場記卡、在場角色勾選器）
+       渲染：沉浸寫作室（雙色台詞高亮、場記卡、在場角色勾選器、章節切換）
        ========================================================= */
     function renderWritingRoom() {
       const proj = getActiveProject();
       const ch = getActiveChapter();
       if (!proj || !ch) return;
 
-      const branchSuffix = ch.branchName ? `（⑂ ${ch.branchName}）` : "";
-      document.getElementById("activeChapterTitle").textContent = ch.title + branchSuffix;
+      // 渲染章節快速切換下拉選單 & 上一章/下一章按鈕狀態
+      const chSwitcher = document.getElementById("writingChapterSwitcher");
+      chSwitcher.innerHTML = "";
+      proj.chapters.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.title + (item.branchName ? ` 〔⑂ ${item.branchName}〕` : "");
+        if (item.id === ch.id) opt.selected = true;
+        chSwitcher.appendChild(opt);
+      });
 
+      const currentIdx = proj.chapters.findIndex(c => c.id === ch.id);
+      document.getElementById("prevChapterBtn").disabled = currentIdx <= 0;
+      document.getElementById("nextChapterBtn").disabled = currentIdx >= proj.chapters.length - 1;
+
+      // 渲染本章目標
       const goalCheck = document.getElementById("chapterGoalCheck");
       const goalText = document.getElementById("chapterGoalText");
       goalCheck.checked = !!ch.goalDone;
       goalText.textContent = ch.plotGoal || "點擊右側「編輯目標」設定本章寫作備忘...";
       goalText.className = ch.goalDone ? "plot-goal-done" : "";
 
+      // 渲染在場角色勾選器（支援頭像顯示） & @點名選單
       const chipsWrap = document.getElementById("activeCastChips");
       const mentionSelect = document.getElementById("mentionSelect");
       chipsWrap.innerHTML = "";
@@ -2395,7 +2908,8 @@
         const isPresent = ch.activeCastIds.includes(npc.id);
         const chip = document.createElement("button");
         chip.className = `cast-chip ${isPresent ? "present" : ""}`;
-        chip.textContent = (isPresent ? "✓ " : "+ ") + npc.name;
+        const miniAvatar = npc.avatarUrl ? `<img src="${escapeHtml(npc.avatarUrl)}" class="char-avatar-xs" alt="" /> ` : "";
+        chip.innerHTML = `${miniAvatar}${isPresent ? "✓ " : "+ "}${escapeHtml(npc.name)}`;
         chip.onclick = () => {
           if (ch.activeCastIds.includes(npc.id)) {
             ch.activeCastIds = ch.activeCastIds.filter(id => id !== npc.id);
@@ -2413,18 +2927,32 @@
         mentionSelect.appendChild(opt);
       });
 
+      // 渲染小說正文段落
       const stage = document.getElementById("novelStage");
       stage.innerHTML = "";
       const mcChar = proj.characters.find(c => c.roleType === "mc");
       const mcName = mcChar ? mcChar.name : "主控";
 
-      (ch.turns || []).forEach((turn, index) => {
+      if (!ch.turns || ch.turns.length === 0) {
+        stage.innerHTML = `
+          <div style="text-align:center; padding:48px 20px; color:var(--text-muted); font-family:var(--font-ui); font-size:0.9rem;">
+            <p style="margin-bottom:12px;">「${escapeHtml(ch.title)}」尚未開始書寫。</p>
+            <p class="hint-text">在下方輸入主控的開場行動，或點擊「✦ 推薦」讓 AI 提供靈感起筆。</p>
+          </div>
+        `;
+        return;
+      }
+
+      ch.turns.forEach((turn, index) => {
         const block = document.createElement("div");
         const isMc = turn.speakerType === "mc";
         block.className = `turn-block ${isMc ? "mc-turn" : "npc-turn"}`;
         block.id = `turn-block-${turn.id}`;
 
         const speakerDisplay = isMc ? mcName : (turn.speakerLabel || proj.title);
+        const speakerAvatar = isMc && mcChar?.avatarUrl
+          ? `<img src="${escapeHtml(mcChar.avatarUrl)}" class="char-avatar-xs" alt="" />`
+          : "";
         const formattedHtml = formatNovelParagraphs(turn.text, isMc, !!turn.isStreaming);
 
         let capsuleHtml = "";
@@ -2457,6 +2985,7 @@
 
         block.innerHTML = `
           <div class="turn-speaker-label">
+            ${speakerAvatar}
             <span>${escapeHtml(speakerDisplay)}</span>
             ${turn.isStreaming ? `<span style="font-size:0.72rem; opacity:0.75;">● 即時書寫中</span>` : ""}
           </div>
@@ -2468,7 +2997,6 @@
       });
     }
 
-    // 局部高效更新串流中的單一回合 DOM（避免整個舞台閃爍）
     function updateStreamingTurnDOM(turn, proj) {
       const textEl = document.getElementById(`turn-text-${turn.id}`);
       if (!textEl) {
@@ -2478,7 +3006,6 @@
       textEl.innerHTML = formatNovelParagraphs(turn.text, false, true);
     }
 
-    // 小說級雙色台詞與暗想格式化
     function formatNovelParagraphs(rawText, isMc, showCursor = false) {
       const dlgClass = isMc ? "dlg-mc" : "dlg-npc";
       const lines = (rawText || "").split(/\n+/).filter(line => line.trim() !== "");
@@ -2596,7 +3123,7 @@
     }
 
     /* =========================================================
-       Gemini API 核心串接（SSE 即時串流引擎 + 尖峰自動備援）
+       Gemini API 核心串接（SSE 即時串流引擎 + 星號常駐記憶）
        ========================================================= */
     const MODEL_FALLBACK_CHAIN = [
       "gemini-3.5-flash",
@@ -2620,8 +3147,11 @@
       const presentNpcs = proj.characters.filter(c => c.roleType !== "mc" && (ch.activeCastIds || []).includes(c.id));
       const absentNpcs = proj.characters.filter(c => c.roleType !== "mc" && !(ch.activeCastIds || []).includes(c.id));
 
+      // 星號標記的關鍵字書常駐載入，其餘依關鍵字動態檢索
       const recentContextText = (ch.turns || []).slice(-6).map(t => t.text).join("\n") + "\n" + userActionText;
+      const starredLore = (proj.lorebook || []).filter(entry => entry.starred);
       const triggeredLore = (proj.lorebook || []).filter(entry => {
+        if (entry.starred) return false;
         const kws = entry.keywords.split(/[,，]/).map(k => k.trim()).filter(Boolean);
         return kws.some(kw => recentContextText.includes(kw));
       });
@@ -2641,6 +3171,10 @@
 
       if (starredEvents) {
         prompt += `\n【核心歷史記憶（不可遺忘）】\n${starredEvents}\n`;
+      }
+
+      if (starredLore.length > 0) {
+        prompt += `\n【★ 常駐核心設定（全劇始終生效）】\n` + starredLore.map(l => `- (${l.keywords})：${l.content}`).join("\n") + "\n";
       }
 
       if (mc) {
@@ -2682,7 +3216,6 @@
       return new Promise(resolve => setTimeout(resolve, ms));
     }
 
-    // 串流版 Gemini API 呼叫（SSE 逐字即時吐出）
     async function streamGeminiStory(systemPrompt, contents, onChunkText, triedModels = []) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) return null;
@@ -2786,7 +3319,6 @@
       return accumulatedText;
     }
 
-    // 非串流輔助呼叫（用於靈感推薦與百字摘要）
     async function callGeminiSimple(systemPrompt, contents, useJson = false, triedModels = []) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) return null;
@@ -2830,9 +3362,7 @@
       return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
-    // 解析正文與結尾的 [[SCENE: ...]] 場記標籤
     function parseStreamedStoryAndScene(rawFullText) {
-      // 串流進行中時，隱藏尚未閉合的 [[SCENE... 尾巴，避免閃現標籤語法
       const partialIdx = rawFullText.indexOf("[[SCENE");
       if (partialIdx !== -1) {
         const beforeTag = rawFullText.slice(0, partialIdx).trim();
@@ -2858,6 +3388,8 @@
       const inputEl = document.getElementById("composerInput");
       const text = inputEl.value.trim();
       if (!text) return;
+
+      if (isComposerFullscreen) toggleComposerFullscreen();
 
       const proj = getActiveProject();
       const ch = getActiveChapter();
@@ -2887,7 +3419,6 @@
       stopBtn.style.display = "inline-flex";
       submitBtn.disabled = true;
 
-      // 先建立一個空的 NPC 回合卡片，讓文字即時逐字流入
       const npcTurn = {
         id: "turn_" + (Date.now() + 1),
         speakerType: "npc",
@@ -2916,7 +3447,6 @@
           npcTurn.scene = parsed.scene;
           updateStreamingTurnDOM(npcTurn, proj);
 
-          // 若使用者原本在畫面底部附近，自動平滑跟隨新生成的文字
           const distFromBottom = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
           if (distFromBottom < 220) {
             window.scrollTo({ top: document.body.scrollHeight });
