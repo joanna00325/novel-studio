@@ -3153,11 +3153,19 @@
 
       const starredEvents = (proj.timeline || []).filter(t => t.starred).map(t => `- [${t.timeLabel}] ${t.text}`).join("\n");
 
+      const mcName = mc ? mc.name : "女主角";
+      const mcShortName = mcName.split(/[·・]/)[0] || mcName;
       const povInstruction = prefs.pov === "first"
-        ? `採用「第一人稱（我）」指代主控（${mc ? mc.name : "女主角"}），或以緊密貼近主控視角的筆法敘事。`
-        : `採用「第三人稱」直接稱呼主控名字（${mc ? mc.name : "女主角"}）進行小說敘事。`;
+        ? `作者以第一人稱扮演主控（${mcName}）。你在敘述中提及主控時，必須稱呼主控為「妳」（或「你」），絕對禁止在你的回覆中使用「我」來指代主控。`
+        : `採用「第三人稱」旁觀視角敘事，提及主控時僅可作為被觀察的對象（稱呼「${mcShortName}」）。`;
 
       let prompt = `你是一位頂尖的中文小說創作者與群像劇導演。這是一場純粹的虛構文學創作，請完全尊重作者設定的戲劇衝突、權謀張力與人物性格，不說教、不擅自洗白角色。\n\n`;
+      prompt += `【最高鐵律：絕對禁止代演主控（No Godmodding）】\n`;
+      prompt += `- 主控角色「${mcName}」（簡稱「${mcShortName}」）由作者本人親自書寫與操控。\n`;
+      prompt += `- 你的任務「僅限於」描寫現場環境氛圍，以及「在場 NPC 角色」對作者上一回合行動的眼神、微表情、心理震動、動作與台詞回應。\n`;
+      prompt += `- 嚴禁在你的回覆中替主控（${mcShortName}）寫出任何一句台詞（「」）、任何內心想法（*...*）、任何主動動作（例如：轉身離開、點頭、微笑、沉默不語、看向某人）或任何決定！\n`;
+      prompt += `- 每當劇情推進到需要主控做出反應、回答問題或決定去留的時刻，你必須立刻停筆，把舞台交還給作者接寫，絕不可越俎代庖替主控接戲或收尾。\n\n`;
+
       prompt += `【作品與世界觀】\n作品：《${proj.title}》\n背景：${proj.worldBackground}\n當前局勢：${proj.currentSituation}\n`;
 
       if (proj.userNotes) {
@@ -3173,16 +3181,16 @@
       }
 
       if (mc) {
-        prompt += `\n【主控角色設定（由作者扮演，嚴禁代主控做重大決定或說出違背人設的話）】\n姓名：${mc.name}（${mc.title}）｜外貌：${mc.appearance}｜性格：${mc.personality}｜口吻：${mc.speechStyle}\n`;
+        prompt += `\n【主控角色背景參考（僅供 NPC 理解她的身分與過往，嚴禁代演）】\n姓名：${mc.name}（${mc.title}）｜外貌：${mc.appearance}｜性格：${mc.personality}\n`;
       }
 
-      prompt += `\n【防串角核心指令 · 當前在場角色名單】\n`;
+      prompt += `\n【防串角核心指令 · 當前在場 NPC 角色名單（僅能由以下角色發言與行動）】\n`;
       if (presentNpcs.length > 0) {
         presentNpcs.forEach(npc => {
           prompt += `● ${npc.name}（${npc.title}，${npc.ageHeight}）\n  - 外貌：${npc.appearance}\n  - 性格：${npc.personality}\n  - 說話口吻：${npc.speechStyle}\n  - 態度與秘密：${npc.secret}\n`;
         });
       } else {
-        prompt += `目前場上無其他主要角色（僅有主控獨處或路人侍從）。\n`;
+        prompt += `目前場上無其他主要 NPC 角色（僅描寫周遭環境變化、侍從動靜或信件線索，依然不可替主控寫出任何台詞或動作）。\n`;
       }
 
       if (absentNpcs.length > 0) {
@@ -3198,8 +3206,8 @@
       prompt += `2. 文體風格：${prefs.genre}。\n`;
       prompt += `3. 對話比重：${prefs.dialogueRatio}；劇情節奏：${prefs.pace}。\n`;
       prompt += `4. 若作者輸入中包含「@角色名」，請務必讓該指定角色主導本回合的反應與對話；若包含「!導演指令：」，請在幕後自然落實該劇情安排，不要在正文中復述指令字眼。\n`;
-      prompt += `5. 所有角色的對話請務必使用「」括起來；內心獨白或微妙心理活動可用 *...* 標示。\n`;
-      prompt += `6. 直接開始書寫小說正文（約 300~480 字，分段自然，重眼神、動作與潛台詞），不要輸出任何 JSON 大括號或 Markdown 標題。\n`;
+      prompt += `5. 所有 NPC 角色的對話請務必使用「」括起來；NPC 的暗中盤算或神態可用 *...* 標示。再次強調：嚴禁出現任何主控的台詞、動作或心理描寫。\n`;
+      prompt += `6. 直接開始書寫小說正文（約 280~450 字，分段自然，重在場 NPC 的眼神交鋒、神態細節與潛台詞），不要輸出任何 JSON 大括號或 Markdown 標題。\n`;
       prompt += `7. 在整段小說正文寫完後的最後一行，請單獨附上一行極簡環境場記標籤，格式嚴格為：\n`;
       prompt += `   [[SCENE: 時間｜天氣｜季節 || 當前地點 || 主要在場人物當前衣著]]\n`;
       prompt += `   （注意：場記標籤內絕不可包含任何劇情摘要或劇透文字。）\n`;
