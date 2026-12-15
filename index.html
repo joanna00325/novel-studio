@@ -728,7 +728,7 @@
       margin-top: 8px;
       display: flex;
       gap: 6px;
-      opacity: 0.45;
+      opacity: 0.65;
       transition: opacity 0.15s;
       font-family: var(--font-ui);
     }
@@ -738,14 +738,14 @@
     }
 
     .turn-actions button {
-      padding: 2px 8px;
-      font-size: 0.75rem;
-      border-color: transparent;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      border-color: var(--border-color);
       color: var(--text-muted);
     }
 
     .turn-actions button:hover {
-      border-color: var(--border-color);
+      border-color: var(--border-strong);
       color: var(--text-main);
     }
 
@@ -961,8 +961,9 @@
 
     <div class="topbar-right">
       <select id="modelSelect" title="切換敘事引擎等級" onchange="saveGlobalPrefs()">
-        <option value="gemini-2.5-flash">Story 模式 (Flash · 日常順寫)</option>
-        <option value="gemini-2.5-pro">Cinema 模式 (Pro · 高潮長文)</option>
+        <option value="gemini-3.5-flash-lite">Story 模式 (3.5 Flash-Lite · 日常順寫)</option>
+        <option value="gemini-3.5-flash">Story+ 模式 (3.5 Flash · 細膩敘事)</option>
+        <option value="gemini-3.5-pro">Cinema 模式 (3.5 Pro · 高潮長文)</option>
       </select>
 
       <button class="btn-icon" onclick="toggleTheme()" title="切換淺色/深色極簡模式">◐</button>
@@ -1703,7 +1704,7 @@
         fontSize: 17,
         lineHeight: 1.95,
         showCapsule: "show",
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         pov: "first",
         genre: "西方奇幻宮廷（華麗克制、重心理潛台詞與禮儀細節）",
         dialogueRatio: "描寫與對白均衡",
@@ -1732,6 +1733,13 @@
         }
       } else {
         window.appState.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      }
+
+      // 自動將已停用的舊版模型名稱遷移至最新版 3.5 系列
+      if (!window.appState.prefs.model || window.appState.prefs.model === "gemini-2.5-flash") {
+        window.appState.prefs.model = "gemini-3.5-flash-lite";
+      } else if (window.appState.prefs.model === "gemini-2.5-pro") {
+        window.appState.prefs.model = "gemini-3.5-pro";
       }
 
       const savedKey = localStorage.getItem("mozhu_gemini_api_key");
@@ -1781,7 +1789,14 @@
       document.documentElement.style.setProperty("--reader-size", p.fontSize + "px");
       document.documentElement.style.setProperty("--reader-lh", p.lineHeight);
 
-      document.getElementById("modelSelect").value = p.model;
+      const modelSel = document.getElementById("modelSelect");
+      if ([...modelSel.options].some(o => o.value === p.model)) {
+        modelSel.value = p.model;
+      } else {
+        modelSel.value = "gemini-3.5-flash-lite";
+        p.model = "gemini-3.5-flash-lite";
+      }
+
       document.getElementById("fontSizeVal").textContent = p.fontSize;
       document.getElementById("fontSizeRange").value = p.fontSize;
       document.getElementById("lineHeightVal").textContent = p.lineHeight;
@@ -2414,8 +2429,12 @@
           `;
         }
 
-        const rerollBtn = !isMc && index === ch.turns.length - 1
+        const isLastTurn = index === ch.turns.length - 1;
+        const rerollBtn = !isMc && isLastTurn
           ? `<button onclick="rerollLastTurn()" title="換個寫法重生成這一段">🔄 重寫</button>`
+          : "";
+        const continueBtn = isMc && isLastTurn
+          ? `<button class="btn-solid" onclick="rerollLastTurn()" title="讓在場角色接續回應這一段劇情">▸ 請角色回應</button>`
           : "";
 
         block.innerHTML = `
@@ -2423,6 +2442,7 @@
           <div class="turn-text" id="turn-text-${turn.id}">${formattedHtml}</div>
           ${capsuleHtml}
           <div class="turn-actions">
+            ${continueBtn}
             <button onclick="startEditTurn('${turn.id}')">✏️ 修改內文</button>
             ${rerollBtn}
             <button onclick="deleteTurn('${turn.id}')">🗑️ 刪除</button>
@@ -2542,7 +2562,7 @@
     }
 
     /* =========================================================
-       Gemini API 核心串接（防串角 Prompt 引擎 + 寬鬆安全過濾）
+       Gemini API 核心串接（防串角 Prompt 引擎 + 寬鬆安全過濾 + 自動降級容錯）
        ========================================================= */
     function getGeminiApiKey() {
       const key = localStorage.getItem("mozhu_gemini_api_key") || document.getElementById("geminiApiKeyInput").value.trim();
@@ -2619,11 +2639,11 @@
       return prompt;
     }
 
-    async function callGeminiAPI(systemPrompt, contents, useJson = true) {
+    async function callGeminiAPI(systemPrompt, contents, useJson = true, overrideModel = null) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) return null;
 
-      const model = window.appState.prefs.model || "gemini-2.5-flash";
+      const model = overrideModel || window.appState.prefs.model || "gemini-3.5-flash-lite";
       const body = {
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents,
@@ -2652,7 +2672,17 @@
       );
 
       const data = await res.json();
-      if (data.error) throw new Error(data.error.message);
+      if (data.error) {
+        // 若所選模型不可用，自動容錯切換至官方最新推薦的 gemini-3.5-flash-lite 重試一次
+        const msg = data.error.message || "";
+        if (model !== "gemini-3.5-flash-lite" && (msg.includes("no longer available") || msg.includes("not found") || msg.includes("not supported"))) {
+          window.appState.prefs.model = "gemini-3.5-flash-lite";
+          applyVisualPrefs();
+          saveLocalState(false);
+          return await callGeminiAPI(systemPrompt, contents, useJson, "gemini-3.5-flash-lite");
+        }
+        throw new Error(msg);
+      }
       return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     }
 
