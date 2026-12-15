@@ -1117,10 +1117,11 @@
     </div>
 
     <div class="topbar-right">
-      <select id="modelSelect" title="切換敘事引擎等級（已關閉背景冗長推理延遲＋12秒超時自動切換）" onchange="saveGlobalPrefs()">
-        <option value="gemini-3.5-flash-lite">Story 極速模式 (3.5 Flash-Lite · 秒回主力)</option>
-        <option value="gemini-3.5-flash">Story+ 細膩模式 (3.5 Flash · 零思考延遲)</option>
-        <option value="gemini-3.5-pro">Cinema 旗艦模式 (3.5 Pro · 高潮長文)</option>
+      <select id="modelSelect" title="切換敘事引擎等級（支援免費層與付費旗艦模型＋自動備援）" onchange="saveGlobalPrefs()">
+        <option value="gemini-4-hydrogen">Hydrogen 極速模式 (Gemini 4 Hydrogen · 免費/付費主力)</option>
+        <option value="gemini-3.8-flash">Story+ 細膩模式 (Gemini 3.8 Flash · 免費/付費均衡)</option>
+        <option value="gemini-3.5-flash-lite">Lite 輕量模式 (Gemini 3.5 Flash-Lite · 省額度備援)</option>
+        <option value="gemini-4-carbon">Carbon 旗艦模式 (Gemini 4 Carbon · 需綁卡付費)</option>
       </select>
 
       <button class="btn-icon" onclick="toggleTheme()" title="切換淺色/深色極簡模式">◐</button>
@@ -1910,7 +1911,7 @@
         fontSize: 17,
         lineHeight: 1.95,
         showCapsule: "show",
-        model: "gemini-3.5-flash-lite",
+        model: "gemini-4-hydrogen",
         pov: "first",
         genre: "西方奇幻宮廷（華麗克制、重心理潛台詞與禮儀細節）",
         dialogueRatio: "描寫與對白均衡",
@@ -1944,10 +1945,9 @@
         window.appState.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
       }
 
-      if (!window.appState.prefs.model || window.appState.prefs.model === "gemini-2.5-flash") {
-        window.appState.prefs.model = "gemini-3.5-flash-lite";
-      } else if (window.appState.prefs.model === "gemini-2.5-pro") {
-        window.appState.prefs.model = "gemini-3.5-pro";
+      const legacyModels = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-pro", "gemini-3.5-flash"];
+      if (!window.appState.prefs.model || legacyModels.includes(window.appState.prefs.model)) {
+        window.appState.prefs.model = "gemini-4-hydrogen";
       }
 
       // 遷移舊版字體字串，確保直接套用 "HanziPen TC" 與王漢宗顏楷體繁
@@ -2038,8 +2038,8 @@
       if ([...modelSel.options].some(o => o.value === p.model)) {
         modelSel.value = p.model;
       } else {
-        modelSel.value = "gemini-3.5-flash-lite";
-        p.model = "gemini-3.5-flash-lite";
+        modelSel.value = "gemini-4-hydrogen";
+        p.model = "gemini-4-hydrogen";
       }
 
       document.getElementById("fontSizeVal").textContent = p.fontSize;
@@ -3118,11 +3118,11 @@
        Gemini API 核心串接（SSE 即時串流引擎 + 星號常駐記憶）
        ========================================================= */
     const MODEL_FALLBACK_CHAIN = [
+      "gemini-4-hydrogen",
+      "gemini-3.8-flash",
       "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-3-flash-preview",
-      "gemini-2.5-flash-lite",
-      "gemini-3.5-pro"
+      "gemini-3.1-flash-lite",
+      "gemini-3.6-flash"
     ];
 
     let userRequestedAbort = false;
@@ -3216,11 +3216,11 @@
         temperature: 0.85,
         maxOutputTokens: 1400
       };
-      // 關閉 Flash 系列的背景慢速推理（Thinking），讓首字輸出從數十秒縮短至 1~2 秒
-      if (modelName.includes("flash")) {
+      // Gemini 4 系列使用 thinkingLevel: "LOW" 降低延遲；Gemini 3.x Flash 系列將 thinkingBudget 設為 0
+      if (modelName.startsWith("gemini-4")) {
+        cfg.thinkingConfig = { thinkingLevel: "LOW" };
+      } else if (modelName.includes("flash")) {
         cfg.thinkingConfig = { thinkingBudget: 0 };
-      } else if (modelName.includes("pro")) {
-        cfg.thinkingConfig = { thinkingBudget: 128 };
       }
       if (useJson) {
         cfg.responseMimeType = "application/json";
