@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨築 Novel Studio — 專屬互動小說創作室</title>
+
+  <!-- 專屬字體庫 CDN 載入：芫荽體 (Iansui)、鴻蒙黑體 (HarmonyOS Sans TC)、思源宋體/黑體備援 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Iansui&family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc@1.0.0/css/harmonyos_sans_tc.min.css" />
+  <!-- 王漢宗顏楷體 / 標楷與原神字體(漢儀文黑) 網路字型與系統優雅降級 -->
+  <style>
+    @font-face {
+      font-family: 'GenshinFont';
+      src: local('HYWenHei-85W'), local('HYWenHei'), local('漢儀文黑-85W'), local('HanYiWenHei-85W'),
+           url('https://cdn.jsdelivr.net/gh/TakWolf/fusion-pixel-font@master/docs/fonts/HYWenHei-85W.woff2') format('woff2');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'WangHanZongYanKai';
+      src: local('王漢宗顏楷體繁'), local('WangHanZongYanKaiTiFan'), local('BiauKai'), local('標楷體'), local('DFKai-SB'),
+           url('https://cdn.jsdelivr.net/gh/ButTaiwan/iansui@main/fonts/ttf/Iansui-Regular.ttf') format('truetype');
+      font-display: swap;
+    }
+  </style>
+
+  <style>
+    /* =========================================================
+       極簡高對比雙主題配色系統 (#F4F4F4 工程淺灰 <-> #121212 深戰術黑)
+       ========================================================= */
+    :root, [data-theme="light"] {
+      --bg-main: #F4F4F4;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EAEAEA;
+      --bg-subtle: #E2E2E2;
+      --text-main: #121212;
+      --text-muted: #5A5A5A;
+      --text-faint: #888888;
+      --border-color: rgba(18, 18, 18, 0.12);
+      --border-strong: rgba(18, 18, 18, 0.26);
+      --accent-primary: #121212;
+      --accent-primary-fg: #F4F4F4;
+      /* 小說雙色台詞高亮（淺色模式） */
+      --dialogue-mc: #006699;      /* 主控台詞：沉穩青藍 */
+      --dialogue-npc: #B81D5B;     /* NPC台詞：典雅洋紅/玫瑰紅 */
+      --thought-color: #606060;    /* 暗想/內心獨白 */
+      --capsule-bg: rgba(18, 18, 18, 0.045);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #121212;
+      --bg-surface: #1A1A1A;
+      --bg-elevated: #222222;
+      --bg-subtle: #2A2A2A;
+      --text-main: #F4F4F4;
+      --text-muted: #A6A6A6;
+      --text-faint: #707070;
+      --border-color: rgba(244, 244, 244, 0.12);
+      --border-strong: rgba(244, 244, 244, 0.28);
+      --accent-primary: #F4F4F4;
+      --accent-primary-fg: #121212;
+      /* 小說雙色台詞高亮（深色模式） */
+      --dialogue-mc: #56CFE1;      /* 主控台詞：清透冰青藍 */
+      --dialogue-npc: #FF70A6;     /* NPC台詞：柔和玫瑰粉紅 */
+      --thought-color: #9E9E9E;    /* 暗想/內心獨白 */
+      --capsule-bg: rgba(244, 244, 244, 0.055);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 字體變數系統 */
+    :root {
+      --font-ui: -apple-system, BlinkMacSystemFont, "PingFang TC", "HarmonyOS Sans TC", "Noto Sans TC", sans-serif;
+      --font-reader: -apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", sans-serif;
+      --reader-size: 17px;
+      --reader-lh: 1.95;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.18s ease;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 6px 12px;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-elevated);
+    }
+
+    button.btn-solid {
+      background-color: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border-color: var(--accent-primary);
+      font-weight: 500;
+    }
+
+    button.btn-solid:hover {
+      opacity: 0.88;
+    }
+
+    button.btn-sm {
+      padding: 4px 9px;
+      font-size: 0.8rem;
+    }
+
+    button.btn-icon {
+      padding: 6px 8px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--text-main);
+    }
+
+    /* =========================================================
+       頂部極簡導航列
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-main);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-left, .topbar-center, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--bg-elevated);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-tab {
+      border: none;
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cloud-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #888;
+    }
+    .status-dot.online { background: #2e9e5b; }
+    .status-dot.syncing { background: #d9822b; }
+
+    /* =========================================================
+       頁面容器與三視圖切換
+       ========================================================= */
+    .view-container {
+      display: none;
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    .view-container.writing-view.active {
+      display: flex;
+      flex-direction: column;
+      max-width: 920px;
+      padding: 16px 20px 24px;
+    }
+
+    /* =========================================================
+       視圖一：作品書架 & 章節時間線總覽
+       ========================================================= */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .book-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .book-card:hover {
+      border-color: var(--text-main);
+      transform: translateY(-2px);
+    }
+
+    .book-card.selected {
+      border: 2px solid var(--text-main);
+    }
+
+    .book-card-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .book-cover {
+      width: 64px;
+      height: 86px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .book-meta h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+
+    .book-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 章節目錄與時間線雙欄總覽 */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .panel-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-box-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .chapter-item {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--bg-main);
+      transition: border-color 0.15s;
+    }
+
+    .chapter-item:hover {
+      border-color: var(--text-main);
+    }
+
+    .chapter-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .chapter-title-link {
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .chapter-title-link:hover {
+      text-decoration: underline;
+    }
+
+    .branch-badge {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .chapter-summary {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .chapter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 時間線與角色關係脈絡 */
+    .timeline-list {
+      position: relative;
+      padding-left: 18px;
+      border-left: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .timeline-node {
+      position: relative;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .timeline-node::before {
+      content: "";
+      position: absolute;
+      left: -23px;
+      top: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-main);
+    }
+
+    .timeline-node.starred::before {
+      background: #d9822b;
+      box-shadow: 0 0 0 3px rgba(217, 130, 43, 0.25);
+    }
+
+    .timeline-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .rel-card {
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .rel-card strong {
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    /* =========================================================
+       視圖二：創作工作室（全劇角色卡、世界觀、關鍵字書）
+       ========================================================= */
+    .studio-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .studio-tab {
+      border: 1px solid transparent;
+      padding: 6px 14px;
+      border-radius: 6px;
+      color: var(--text-muted);
+    }
+
+    .studio-tab.active {
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .cast-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .char-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .char-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .role-pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      font-weight: 600;
+    }
+
+    .char-field {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .char-field span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      background: var(--bg-surface);
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+
+    /* =========================================================
+       視圖三：沉浸寫作室（小說級閱讀排版與寫作工具列）
+       ========================================================= */
+    .writing-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chapter-heading-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chapter-heading-wrap h2 {
+      font-family: var(--font-reader);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .plot-goal-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .plot-goal-bar label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .plot-goal-bar input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--text-main);
+    }
+
+    .plot-goal-done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* 小說閱讀舞台 */
+    .novel-stage {
+      flex: 1;
+      font-family: var(--font-reader);
+      font-size: var(--reader-size);
+      line-height: var(--reader-lh);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding-bottom: 24px;
+    }
+
+    /* 小說型排版（無氣泡純文本） */
+    .novel-stage.mode-novel .turn-block {
+      position: relative;
+      padding: 4px 0;
+    }
+
+    .novel-stage.mode-novel .turn-block.mc-turn {
+      padding-left: 14px;
+      border-left: 2px solid var(--border-strong);
+    }
+
+    /* 聊天型排版（可切換） */
+    .novel-stage.mode-chat .turn-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+
+    .novel-stage.mode-chat .turn-block.mc-turn {
+      background: var(--bg-elevated);
+    }
+
+    .turn-speaker-label {
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .turn-text p {
+      margin-bottom: 0.9em;
+      text-align: justify;
+    }
+
+    .turn-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 雙色台詞高亮與暗想樣式 */
+    .dlg-mc {
+      color: var(--dialogue-mc);
+      font-weight: 500;
+    }
+
+    .dlg-npc {
+      color: var(--dialogue-npc);
+      font-weight: 500;
+    }
+
+    .inner-thought {
+      color: var(--thought-color);
+      font-style: italic;
+    }
+
+    /* 極簡場記膠囊卡片（去出戲設計：無摘要，僅環境與衣著） */
+    .scene-capsule {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--capsule-bg);
+      border: 1px solid var(--border-color);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* 段落級微操作工具列 */
+    .turn-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      opacity: 0.65;
+      transition: opacity 0.15s;
+      font-family: var(--font-ui);
+    }
+
+    .turn-block:hover .turn-actions {
+      opacity: 1;
+    }
+
+    .turn-actions button {
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      border-color: var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .turn-actions button:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .inline-edit-area {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg-surface);
+      padding: 10px;
+      font-family: var(--font-reader);
+      font-size: var(--reader-size);
+      line-height: var(--reader-lh);
+      margin-bottom: 8px;
+    }
+
+    /* =========================================================
+       底部創作控制台（在場角色勾選器 + 寫作工具列 + 輸入框）
+       ========================================================= */
+    .composer-dock {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-main);
+      border-top: 1px solid var(--border-strong);
+      padding-top: 12px;
+      z-index: 30;
+    }
+
+    .active-cast-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    .active-cast-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .cast-chip {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      user-select: none;
+    }
+
+    .cast-chip.present {
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border-color: var(--accent-primary);
+      font-weight: 500;
+    }
+
+    .suggestions-tray {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .suggestions-tray.open {
+      display: flex;
+    }
+
+    .suggestion-item {
+      text-align: left;
+      justify-content: flex-start;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      background: var(--bg-main);
+    }
+
+    .composer-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .composer-textarea {
+      width: 100%;
+      border: none;
+      resize: vertical;
+      min-height: 68px;
+      max-height: 240px;
+      font-family: var(--font-reader);
+      font-size: 0.98rem;
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+
+    .composer-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 8px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .loading-bar {
+      display: none;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 6px 0;
+      font-style: italic;
+    }
+
+    /* =========================================================
+       彈出抽屜 / 模態視窗（閱讀設定、導演控制台、系統設定）
+       ========================================================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-header h3 {
+      font-size: 1.08rem;
+    }
+
+    .option-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      background: var(--bg-main);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導航列 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-title" onclick="switchView('bookshelf')">
+        <span>✒️ 墨築 Novel Studio</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="bookshelf" onclick="switchView('bookshelf')">作品書架</button>
+        <button class="nav-tab" data-view="studio" onclick="switchView('studio')">創作工作室</button>
+        <button class="nav-tab" data-view="writing" onclick="switchView('writing')">沉浸寫作室</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <select id="modelSelect" title="切換敘事引擎等級（遇塞車將自動備援切換）" onchange="saveGlobalPrefs()">
+        <option value="gemini-3.5-flash">Story+ 模式 (3.5 Flash · 穩定主力)</option>
+        <option value="gemini-3.5-flash-lite">Story 模式 (3.5 Flash-Lite · 輕量快速)</option>
+        <option value="gemini-3.5-pro">Cinema 模式 (3.5 Pro · 高潮長文)</option>
+      </select>
+
+      <button class="btn-icon" onclick="toggleTheme()" title="切換淺色/深色極簡模式">◐</button>
+      <button class="btn-sm" onclick="openModal('readerModal')">Aa 閱讀排版</button>
+      <button class="btn-sm" onclick="openModal('directorModal')">🎬 敘事導演</button>
+      <button class="btn-sm" onclick="openModal('settingsModal')">⚙️ API與雲端</button>
+
+      <div class="cloud-badge" id="cloudStatusBadge" onclick="openModal('settingsModal')" style="cursor:pointer;" title="點擊管理 Google 雲端同步與 API Key">
+        <span class="status-dot" id="cloudDot"></span>
+        <span id="cloudStatusText">本地模式</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       視圖一：作品書架 & 章節時間線總覽
+       ========================================================= -->
+  <main id="view-bookshelf" class="view-container active">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title">我的小說書架</h1>
+        <p class="hint-text">點擊作品卡片檢視章節目錄、故事時間線與角色關係脈絡</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-sm" onclick="exportBackupJSON()">📦 匯出完整備份</button>
+        <button class="btn-sm" onclick="document.getElementById('importFileInput').click()">📥 匯入還原</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
+        <button class="btn-solid" onclick="openNewProjectModal()">＋ 新增小說專案</button>
+      </div>
+    </div>
+
+    <div class="books-grid" id="booksGrid"></div>
+
+    <!-- 選定作品的章節目錄與時間線總覽 -->
+    <div id="projectOverviewArea" class="overview-grid">
+      <!-- 左側：章節目錄 -->
+      <div class="panel-box">
+        <div class="panel-box-header">
+          <div>
+            <div class="panel-box-title" id="overviewProjectTitle">章節目錄</div>
+            <div class="hint-text" id="overviewProjectTags"></div>
+          </div>
+          <button class="btn-solid btn-sm" onclick="createNewChapter()">＋ 新增章節</button>
+        </div>
+        <div id="chapterListContainer"></div>
+      </div>
+
+      <!-- 右側：故事時間線 & 角色關係演變脈絡 -->
+      <div class="panel-box">
+        <div class="panel-box-header">
+          <div class="panel-box-title">故事時間線與關係脈絡</div>
+          <button class="btn-sm" onclick="addTimelineNodePrompt()">＋ 記錄事件</button>
+        </div>
+        <div class="timeline-list" id="timelineContainer"></div>
+
+        <div class="panel-box-header" style="margin-top:16px;">
+          <div class="panel-box-title">角色關係演變脈絡</div>
+          <button class="btn-sm" onclick="editRelationshipsModal()">✏️ 編輯脈絡</button>
+        </div>
+        <div id="relationshipContainer"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       視圖二：創作工作室（全劇角色卡、世界觀、關鍵字書）
+       ========================================================= -->
+  <main id="view-studio" class="view-container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" id="studioProjectHeading">創作工作室</h1>
+        <p class="hint-text">造物主全權設定庫：隨時修改主控、群像劇角色人格卡與世界觀設定，下一回合立即生效</p>
+      </div>
+      <button class="btn-solid" onclick="switchView('writing')">前往寫作室 ▸</button>
+    </div>
+
+    <div class="studio-tabs">
+      <button class="studio-tab active" data-stab="cast" onclick="switchStudioTab('cast')">👥 全角色人格設定卡</button>
+      <button class="studio-tab" data-stab="world" onclick="switchStudioTab('world')">🏰 故事背景與開場情境</button>
+      <button class="studio-tab" data-stab="lore" onclick="switchStudioTab('lore')">📖 關鍵字書與置頂筆記</button>
+    </div>
+
+    <!-- 分頁 1：全角色人格設定卡 -->
+    <div id="stab-cast" class="studio-panel">
+      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+        <span class="hint-text">包含主控與所有配角。越清楚填寫「說話口吻」與「性格底線」，群像劇越不會串角色。</span>
+        <button class="btn-solid btn-sm" onclick="openCharacterModal()">＋ 新增角色卡</button>
+      </div>
+      <div class="cast-grid" id="castGrid"></div>
+    </div>
+
+    <!-- 分頁 2：故事背景與開場情境 -->
+    <div id="stab-world" class="studio-panel" style="display:none;">
+      <div class="panel-box">
+        <div class="form-group">
+          <label>作品標題</label>
+          <input type="text" id="editProjectTitle" />
+        </div>
+        <div class="form-group">
+          <label>世界觀標籤（用逗號分隔）</label>
+          <input type="text" id="editProjectTags" placeholder="例如：西洋宮廷, 惡女重生, 群像劇" />
+        </div>
+        <div class="form-group">
+          <label>故事背景與前世今生脈絡</label>
+          <textarea id="editWorldBackground" rows="5"></textarea>
+        </div>
+        <div class="form-group">
+          <label>開局局勢（各勢力與角色目前的立場）</label>
+          <textarea id="editCurrentSituation" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>第一章預設開場情境（Opening Scene）</label>
+          <textarea id="editOpeningScene" rows="6"></textarea>
+        </div>
+        <button class="btn-solid" onclick="saveWorldSettings()">💾 儲存世界觀設定</button>
+      </div>
+    </div>
+
+    <!-- 分頁 3：關鍵字書與置頂筆記 -->
+    <div id="stab-lore" class="studio-panel" style="display:none;">
+      <div class="panel-box" style="margin-bottom:18px;">
+        <div class="panel-box-header">
+          <div class="panel-box-title">📌 置頂使用者筆記（User Notes）</div>
+        </div>
+        <p class="hint-text" style="margin-bottom:8px;">這裡的內容會在每一次對話時 100% 置頂傳送給 AI（適合放女主隱藏秘密、不可違背的劇情鐵律）。</p>
+        <textarea id="editUserNotes" rows="4" placeholder="例如：女主角表面順從家族，實則正在暗中收集皇太子與神殿勾結的證據..."></textarea>
+        <div style="margin-top:10px;">
+          <button class="btn-solid btn-sm" onclick="saveUserNotes()">儲存置頂筆記</button>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-box-header">
+          <div>
+            <div class="panel-box-title">📖 關鍵字書（Lorebook）</div>
+            <div class="hint-text">僅當劇情提到設定的關鍵字時才動態載入，避免 AI 一次讀太多設定而混亂</div>
+          </div>
+          <button class="btn-solid btn-sm" onclick="openLoreModal()">＋ 新增詞條</button>
+        </div>
+        <div id="loreListContainer"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       視圖三：沉浸寫作室（正文舞台與寫作工具列）
+       ========================================================= -->
+  <main id="view-writing" class="view-container writing-view">
+    <div class="writing-header">
+      <div class="chapter-heading-wrap">
+        <button class="btn-sm" onclick="switchView('bookshelf')">◂ 目錄</button>
+        <h2 id="activeChapterTitle">第一章</h2>
+        <button class="btn-sm" onclick="renameCurrentChapter()" title="修改章節名稱與百字摘要">✏️ 章節資訊</button>
+      </div>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-sm" onclick="branchFromCurrentChapter()" title="複製目前進度建立平行故事線">⑂ 建立分支</button>
+        <button class="btn-sm" onclick="exportChapterText('txt')">匯出 TXT</button>
+        <button class="btn-sm" onclick="exportChapterText('md')">匯出 MD</button>
+      </div>
+    </div>
+
+    <!-- 輕量級本章寫作目標 -->
+    <div class="plot-goal-bar">
+      <label>
+        <input type="checkbox" id="chapterGoalCheck" onchange="toggleChapterGoalDone()" />
+        <span id="chapterGoalText">點擊右側「編輯目標」設定本章寫作備忘...</span>
+      </label>
+      <button class="btn-sm" onclick="editChapterGoal()">編輯目標</button>
+    </div>
+
+    <!-- 小說正文閱讀舞台 -->
+    <div id="novelStage" class="novel-stage mode-novel"></div>
+
+    <!-- 底部創作控制台 -->
+    <div class="composer-dock">
+      <!-- 防串角：當前在場角色勾選器 -->
+      <div class="active-cast-bar">
+        <span class="active-cast-label">當前在場：</span>
+        <div id="activeCastChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <!-- AI 靈感推薦抽屜 -->
+      <div class="suggestions-tray" id="suggestionsTray">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; color:var(--text-muted);">
+          <span>✦ 靈感推薦（點擊可填入下方編輯框微調）</span>
+          <button class="btn-sm" onclick="document.getElementById('suggestionsTray').classList.remove('open')">✕</button>
+        </div>
+        <div id="suggestionsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="loading-bar" id="writingLoading">✒️ 正在推演劇情與角色反應...</div>
+
+      <div class="composer-box">
+        <textarea id="composerInput" class="composer-textarea" placeholder="寫下主控的行動、神態與台詞...（按 Cmd/Ctrl + Enter 送出）" onkeydown="handleComposerKeydown(event)"></textarea>
+
+        <div class="composer-toolbar">
+          <div class="tool-group">
+            <button class="btn-sm" onclick="insertWrapper('「', '」')" title="插入台詞引號（自動標示青藍色）">「」臺詞</button>
+            <button class="btn-sm" onclick="insertWrapper('*', '*')" title="插入內心暗想或微動作">＊暗想</button>
+            <button class="btn-sm" onclick="requestInspiration()" title="卡文時請 AI 提供 3 個行動靈感">✦ 推薦</button>
+            <select id="mentionSelect" class="btn-sm" onchange="insertMention(this)" title="指定某位角色主導下一段回應">
+              <option value="">@ 點名發言...</option>
+            </select>
+            <button class="btn-sm" onclick="insertDirectorPrefix()" title="下達幕後劇情走向指令">! 指令</button>
+          </div>
+
+          <div class="tool-group">
+            <button class="btn-solid" onclick="submitTurn()">推進劇情 ▸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       模態視窗 1：閱讀與排版設定（6 款字體、雙模式、字級行距）
+       ========================================================= -->
+  <div class="modal-backdrop" id="readerModal" onclick="if(event.target===this) closeModal('readerModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Aa 閱讀與排版設定</h3>
+        <button class="btn-sm" onclick="closeModal('readerModal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>顯示模式</label>
+        <div class="option-pills" id="layoutModePills">
+          <button class="pill-btn active" data-val="novel" onclick="setLayoutMode('novel')">小說型（純淨無氣泡）</button>
+          <button class="pill-btn" data-val="chat" onclick="setLayoutMode('chat')">聊天型（對話框）</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>極簡高對比色彩主題</label>
+        <div class="option-pills" id="themePills">
+          <button class="pill-btn" data-val="light" onclick="setTheme('light')">工程淺灰 (#F4F4F4)</button>
+          <button class="pill-btn" data-val="dark" onclick="setTheme('dark')">深戰術黑 (#121212)</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>閱讀字體（專屬 6 款字體庫）</label>
+        <div class="option-pills" id="fontPills">
+          <button class="pill-btn active" data-font='-apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", sans-serif' onclick="setReaderFont(this)">系統字體（Apple 原生）</button>
+          <button class="pill-btn" data-font='"Iansui", "芫荽", cursive' onclick="setReaderFont(this)">芫荽體</button>
+          <button class="pill-btn" data-font='"HanziPen TC", "翩翩體-繁", "PingFang TC", cursive' onclick="setReaderFont(this)">翩翩體</button>
+          <button class="pill-btn" data-font='"GenshinFont", "HYWenHei-85W", "Noto Sans TC", sans-serif' onclick="setReaderFont(this)">原神字體（漢儀文黑）</button>
+          <button class="pill-btn" data-font='"WangHanZongYanKai", "BiauKai", "標楷體", "DFKai-SB", serif' onclick="setReaderFont(this)">王漢宗顏楷體</button>
+          <button class="pill-btn" data-font='"HarmonyOS Sans TC", "HarmonyOS Sans", "Noto Sans TC", sans-serif' onclick="setReaderFont(this)">鴻蒙黑體</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>文字大小：<span id="fontSizeVal">17</span> px</label>
+          <input type="range" id="fontSizeRange" min="14" max="24" value="17" oninput="setFontSize(this.value)" />
+        </div>
+        <div class="form-group">
+          <label>行距：<span id="lineHeightVal">1.95</span></label>
+          <input type="range" id="lineHeightRange" min="1.6" max="2.3" step="0.05" value="1.95" oninput="setLineHeight(this.value)" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>極簡場記膠囊卡（時間 / 天氣 / 地點 / 衣著）</label>
+        <div class="option-pills" id="capsulePills">
+          <button class="pill-btn active" data-val="show" onclick="setCapsuleVisibility('show')">顯示環境場記卡</button>
+          <button class="pill-btn" data-val="hide" onclick="setCapsuleVisibility('hide')">隱藏場記卡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       模態視窗 2：敘事導演控制台
+       ========================================================= -->
+  <div class="modal-backdrop" id="directorModal" onclick="if(event.target===this) closeModal('directorModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🎬 敘事導演控制台</h3>
+        <button class="btn-sm" onclick="closeModal('directorModal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>敘事視角</label>
+        <select id="dirPov" onchange="saveDirectorPrefs()">
+          <option value="first">第一人稱（我）</option>
+          <option value="third">第三人稱（主控名字）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>文體風格</label>
+        <select id="dirGenre" onchange="saveDirectorPrefs()">
+          <option value="西方奇幻宮廷（華麗克制、重心理潛台詞與禮儀細節）">西方奇幻宮廷</option>
+          <option value="現代都市（自然流暢、重情感張力與日常細節）">現代都市</option>
+          <option value="東方奇幻古風（典雅含蓄、重意境與權謀鋪陳）">東方奇幻</option>
+        </select>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>對話與描寫比重</label>
+          <select id="dirDialogueRatio" onchange="saveDirectorPrefs()">
+            <option value="描寫與對白均衡">均衡（推薦）</option>
+            <option value="心理與環境描寫為主，對白精煉">描寫為主</option>
+            <option value="角色對白較多，互動節奏明快">對白較多</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>劇情推進節奏</label>
+          <select id="dirPace" onchange="saveDirectorPrefs()">
+            <option value="慢速細膩（充分鋪陳微表情、氣氛與心理推拉）">慢（細膩鋪陳）</option>
+            <option value="自然推進（穩健發展衝突與轉折）" selected>普通（自然節奏）</option>
+            <option value="快速推進（每回合皆有明確事件進展）">快（緊湊轉折）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>記憶回溯深度（最近對話回合數）：<span id="memDepthVal">20</span> 回合</label>
+        <input type="range" id="memDepthRange" min="8" max="40" step="2" value="20" oninput="document.getElementById('memDepthVal').textContent=this.value; saveDirectorPrefs();" />
+        <span class="hint-text">置頂筆記、關鍵字書與標記 ★ 的核心事件永遠不會被遺忘。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       模態視窗 3：API Key 與 Firebase 雲端同步設定
+       ========================================================= -->
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Gemini API 與 Google 雲端同步</h3>
+        <button class="btn-sm" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Gemini API Key（必填，僅儲存於你的瀏覽器本地）</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="貼上 AIza... 開頭的 Gemini API Key" onchange="saveApiKey()" />
+        <span class="hint-text">已啟用虛構文學寬鬆過濾設定（BLOCK_NONE）與尖峰塞車自動跨模型備援切換。</span>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 0;" />
+
+      <div class="form-group">
+        <label>Google 帳號雲端同步（Firebase Firestore）</label>
+        <p class="hint-text" id="authUserInfo" style="margin-bottom:10px;">
+          目前尚未登入 Google 帳號。登入後，所有小說專案、章節、角色人格卡與時間線將自動即時同步至你的專屬 Firebase 雲端資料庫。
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-solid" id="googleLoginBtn" onclick="loginWithGoogle()">🔑 使用 Google 帳號登入同步</button>
+          <button class="btn-sm" id="googleLogoutBtn" style="display:none;" onclick="logoutGoogle()">登出帳號</button>
+          <button class="btn-sm" id="forceSyncBtn" style="display:none;" onclick="pushAllToCloud()">☁️ 立即手動同步至雲端</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       模態視窗 4：新增 / 編輯角色人格設定卡
+       ========================================================= -->
+  <div class="modal-backdrop" id="charModal" onclick="if(event.target===this) closeModal('charModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="charModalTitle">編輯角色人格設定卡</h3>
+        <button class="btn-sm" onclick="closeModal('charModal')">✕</button>
+      </div>
+      <input type="hidden" id="charEditId" />
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>角色定位</label>
+          <select id="charRoleType">
+            <option value="mc">主控（我扮演的角色）</option>
+            <option value="main">主要角色（男主／核心人物）</option>
+            <option value="sub">群像配角</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>角色姓名</label>
+          <input type="text" id="charName" placeholder="例如：雷恩·馮·埃爾哈特" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>身分頭銜</label>
+          <input type="text" id="charTitle" placeholder="例如：帝國皇太子 / 羅賽爾公爵千金" />
+        </div>
+        <div class="form-group">
+          <label>年齡與身高</label>
+          <input type="text" id="charAgeHeight" placeholder="例如：21歲 / 183cm" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>外貌特徵與衣著習慣</label>
+        <input type="text" id="charAppearance" placeholder="例如：金髮藍眼，相貌出眾，總穿著白色正裝" />
+      </div>
+
+      <div class="form-group">
+        <label>性格底色與行為準則</label>
+        <textarea id="charPersonality" rows="3" placeholder="描寫角色的內在性格、價值觀與反差感..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>說話口吻與語氣特徵（防串角關鍵）</label>
+        <input type="text" id="charSpeechStyle" placeholder="例如：語氣冷淡克制、習慣用反問句、不輕易流露情緒" />
+      </div>
+
+      <div class="form-group">
+        <label>對主控的態度與隱藏秘密</label>
+        <textarea id="charSecret" rows="2" placeholder="例如：表面厭惡主控，實則正在暗中觀察她重生後的異常轉變..."></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:12px;">
+        <button class="btn-sm" id="deleteCharBtn" style="color:#c83e4d;" onclick="deleteCharacter()">🗑️ 刪除此角色</button>
+        <button class="btn-solid" onclick="saveCharacterCard()">💾 儲存角色卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Firebase SDK 與核心應用程式邏輯
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // 專屬 Firebase 連線設定
+    const firebaseConfig = {
+      apiKey: "AIzaSyCthCPxcpea8plF_T7I12W7evw93tarPuw",
+      authDomain: "novel-studio-56745.firebaseapp.com",
+      projectId: "novel-studio-56745",
+      storageBucket: "novel-studio-56745.firebasestorage.app",
+      messagingSenderId: "208689613389",
+      appId: "1:208689613389:web:dc543ad71c2da47946ea04"
+    };
+
+    let firebaseApp = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+
+    try {
+      firebaseApp = initializeApp(firebaseConfig);
+      auth = getAuth(firebaseApp);
+      db = getFirestore(firebaseApp);
+
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        updateCloudUI();
+        if (user) {
+          await pullFromCloud();
+        }
+      });
+    } catch (e) {
+      console.warn("Firebase 初始化略過（目前為本地離線模式）:", e);
+    }
+
+    function updateCloudUI() {
+      const dot = document.getElementById("cloudDot");
+      const text = document.getElementById("cloudStatusText");
+      const info = document.getElementById("authUserInfo");
+      const loginBtn = document.getElementById("googleLoginBtn");
+      const logoutBtn = document.getElementById("googleLogoutBtn");
+      const syncBtn = document.getElementById("forceSyncBtn");
+
+      if (currentUser) {
+        dot.className = "status-dot online";
+        text.textContent = "雲端已同步";
+        info.textContent = `已登入帳號：${currentUser.email}（資料即時同步至 Firebase Firestore）`;
+        loginBtn.style.display = "none";
+        logoutBtn.style.display = "inline-flex";
+        syncBtn.style.display = "inline-flex";
+      } else {
+        dot.className = "status-dot";
+        text.textContent = "本地模式";
+        info.textContent = "目前尚未登入 Google 帳號。登入後可跨裝置自動同步所有小說與角色設定。";
+        loginBtn.style.display = "inline-flex";
+        logoutBtn.style.display = "none";
+        syncBtn.style.display = "none";
+      }
+    }
+
+    window.loginWithGoogle = async () => {
+      if (!auth) {
+        alert("請先將此網頁上傳至 GitHub Pages（https 網址）後再使用 Google 登入功能。");
+        return;
+      }
+      if (window.location.protocol === "file:") {
+        alert("提醒：瀏覽器安全限制不允許在本地 file:// 檔案直接彈出 Google 登入視窗。請將 index.html 上傳至 GitHub Pages 後即可一鍵登入！");
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert("Google 登入失敗：" + err.message);
+      }
+    };
+
+    window.logoutGoogle = async () => {
+      if (auth) await signOut(auth);
+    };
+
+    // 將單一專案同步至 Firestore（以專案為單位儲存，兼顧速度與 1MB 結構安全）
+    window.syncProjectToCloud = async (project) => {
+      if (!db || !currentUser || !project) return;
+      const dot = document.getElementById("cloudDot");
+      const text = document.getElementById("cloudStatusText");
+      dot.className = "status-dot syncing";
+      text.textContent = "同步中...";
+
+      try {
+        // 拆分為專案主設定與各章節獨立文件，避免長篇小說超過單文件 1MB 上限
+        const { chapters, ...projectMeta } = project;
+        const projRef = doc(db, "users", currentUser.uid, "projects", project.id);
+        await setDoc(projRef, { ...projectMeta, updatedAt: Date.now() }, { merge: true });
+
+        for (const ch of (chapters || [])) {
+          const chRef = doc(db, "users", currentUser.uid, "projects", project.id, "chapters", ch.id);
+          await setDoc(chRef, ch, { merge: true });
+        }
+
+        dot.className = "status-dot online";
+        text.textContent = "雲端已同步";
+      } catch (err) {
+        console.error("雲端同步失敗:", err);
+        dot.className = "status-dot";
+        text.textContent = "同步異常";
+      }
+    };
+
+    window.pushAllToCloud = async () => {
+      for (const proj of window.appState.projects) {
+        await window.syncProjectToCloud(proj);
+      }
+      alert("已將所有小說專案與設定完整同步至 Google 雲端！");
+    };
+
+    window.pullFromCloud = async () => {
+      if (!db || !currentUser) return;
+      try {
+        const projSnap = await getDocs(collection(db, "users", currentUser.uid, "projects"));
+        if (projSnap.empty) {
+          // 若雲端尚無資料，自動將本地端現有專案備份上去
+          for (const proj of window.appState.projects) {
+            await window.syncProjectToCloud(proj);
+          }
+          return;
+        }
+
+        const cloudProjects = [];
+        for (const pDoc of projSnap.docs) {
+          const pData = pDoc.data();
+          const chSnap = await getDocs(collection(db, "users", currentUser.uid, "projects", pDoc.id, "chapters"));
+          const chapters = chSnap.docs.map(d => d.data());
+          chapters.sort((a, b) => (a.order || 0) - (b.order || 0));
+          cloudProjects.push({ ...pData, chapters });
+        }
+
+        if (cloudProjects.length > 0) {
+          window.appState.projects = cloudProjects;
+          if (!cloudProjects.find(p => p.id === window.appState.activeProjectId)) {
+            window.appState.activeProjectId = cloudProjects[0].id;
+          }
+          window.saveLocalState(false);
+          window.renderAll();
+        }
+      } catch (err) {
+        console.error("從雲端讀取失敗:", err);
+      }
+    };
+
+    window.deleteCloudProject = async (projectId) => {
+      if (!db || !currentUser) return;
+      try {
+        await deleteDoc(doc(db, "users", currentUser.uid, "projects", projectId));
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+  </script>
+
+  <script>
+    /* =========================================================
+       預設示範專案資料（西洋宮廷·惡女重生群像劇）
+       ========================================================= */
+    const DEFAULT_PROJECTS = [
+      {
+        id: "proj_villainess_01",
+        title: "後悔的惡女還能活下去嗎？",
+        tags: ["西洋宮廷", "惡女重生", "群像劇", "家族救贖"],
+        coverUrl: "",
+        worldBackground: "羅賽爾公爵家的千金莉莉絲，幼時喪母後在父親與兄長的無條件溺愛下養成了跋扈嫉妒的性格。前世因瘋狂針對皇太子未婚妻——神殿聖女莉潔，最終惹怒皇室與神殿，連累公爵府遭家族遣棄並被判處死刑。然而在刑場最後一刻，唯一拼死為她向皇太子求情的竟是聖女莉潔。重活一世，她帶著前世的悔恨與記憶，回到了家族尚未徹底放棄她的時間點。",
+        currentSituation: "幾天前的皇宮噴泉池事件剛落幕，父親亞歷山大公爵與兄長卡西爾對她徹底失望，皇太子雷恩對她極度厭惡並視她的任何示好為虛偽演戲。",
+        openingScene: "羅賽爾公爵府內一片死寂。\n\n豪華的奢華臥室裡，沉重的遮光窗簾將午後的陽光擋在大半門外，空氣中瀰漫著令人窒息的壓迫感。\n\n亞歷山大·羅賽爾公爵面色鐵青地站在房門口，威嚴的雙眼裡沒有過往的慈愛與包容，只剩下沉痛的失望與疲憊。站在他身旁的少公爵卡西爾則緊貼著門框，雙手抱胸，那雙平日總是帶著寵溺笑意的藍眸，此刻卻透著極深的冷漠與疏離。\n\n「過來坐下。」亞歷山大沉聲開口，聲音沙啞而冰冷，「我想我們需要談談幾天前在皇宮宴會上發生的事情。」",
+        userNotes: "莉莉絲（主控）已經徹底悔悟，不再嫉妒聖女，這一世的首要目標是挽回父親與哥哥的信任、向莉潔真誠道歉並遠離皇太子的政治漩渦。",
+        characters: [
+          {
+            id: "char_mc",
+            roleType: "mc",
+            name: "莉莉絲·羅賽爾",
+            title: "羅賽爾公爵千金（主控）",
+            ageHeight: "18歲 / 163cm",
+            appearance: "酒紅色長捲髮與翡翠綠眼眸，平日習慣穿著華麗繁複的宮廷禮服，重生後刻意換上素雅簡約的衣裙。",
+            personality: "前世驕縱衝動，重生後變得冷靜內斂、懂得察言觀色，對家人懷抱深沉愧疚，面對權謀試探不再輕易落入陷阱。",
+            speechStyle: "語氣平靜溫和、禮數周全，不再尖酸刻薄，說話留有餘地。",
+            secret: "擁有前世直到被處刑前的所有記憶，知道皇室內部即將爆發的繼承權暗鬥。"
+          },
+          {
+            id: "char_duke",
+            roleType: "main",
+            name: "亞歷山大·羅賽爾",
+            title: "羅賽爾公爵（父親）",
+            ageHeight: "48歲 / 186cm",
+            appearance: "深黑髮夾雜銀絲、銳利的藍眸，常穿深色貴族常服，氣場威嚴沉穩。",
+            personality: "曾經無底線溺愛女兒，如今因她的種種惡行心灰意冷，決定嚴厲管教以保全家族名譽，實則內心仍深愛女兒。",
+            speechStyle: "低沉威嚴、言簡意賅，習慣以一家之主的口吻審視與質問。",
+            secret: "正暗中承受來自皇室與神殿的雙重政治施壓，獨自替莉莉絲擋下了水牢之刑。"
+          },
+          {
+            id: "char_brother",
+            roleType: "main",
+            name: "卡西爾·羅賽爾",
+            title: "羅賽爾少公爵（兄長）",
+            ageHeight: "25歲 / 185cm",
+            appearance: "黑髮藍眼，輪廓俊美冷峻，總穿著剪裁俐落的藍色正裝。",
+            personality: "本質上是個深沉的大妹控，以前無底線縱容妹妹，如今對她的跋扈感到無奈與厭煩，嘴硬心軟。",
+            speechStyle: "語氣帶著冷笑與嘲諷，話裡帶刺，但行動上總是不自覺留意妹妹的身體狀況。",
+            secret: "已經暗中派人調查噴泉池事件當天是否有人在背後推波助瀾。"
+          },
+          {
+            id: "char_crown_prince",
+            roleType: "main",
+            name: "雷恩·馮·埃爾哈特",
+            title: "帝國皇太子",
+            ageHeight: "21歲 / 183cm",
+            appearance: "金髮藍眼，相貌出眾，總穿著純白鑲金邊的皇室正裝。",
+            personality: "溫和有禮但極度護短，討厭粗魯與虛偽之人，對聖女莉潔極為保護，對莉莉絲抱持高度戒備與厭惡。",
+            speechStyle: "表面維持皇室優雅禮儀，實則字字疏離冷淡，善用外交辭令敲打對手。",
+            secret: "認為莉莉絲突然轉性只是為了博取同情的新手段。"
+          },
+          {
+            id: "char_second_prince",
+            roleType: "sub",
+            name: "賽德里克·馮·埃爾哈特",
+            title: "帝國二王子",
+            ageHeight: "20歲 / 183cm",
+            appearance: "白髮紅眼，總穿著紅黑相間、略顯鬆垮的華服，神態放浪不羈。",
+            personality: "看似玩世不恭、流連花叢，實則敏銳洞察人心，對宮廷裡的偽裝嗤之以鼻，反而對重生後反差極大的莉莉絲產生興致。",
+            speechStyle: "慵懶隨性、喜歡調侃與看熱鬧，語氣輕佻卻一針見血。",
+            secret: "暗中掌握帝國情報網，在觀察公爵府的動向。"
+          },
+          {
+            id: "char_saintess",
+            roleType: "sub",
+            name: "莉潔",
+            title: "神殿聖女",
+            ageHeight: "19歲 / 165cm",
+            appearance: "銀髮碧眼，常穿純白聖女袍，氣質純淨溫柔。",
+            personality: "善良堅韌，心思細膩，目前雖因落水事件害怕莉莉絲，卻也是最容易察覺她內心悲傷與真誠的人。",
+            speechStyle: "輕聲細語、真誠謙和，習慣替他人著想。",
+            secret: "其實在噴泉池落水時，隱約感覺到推力並非完全來自莉莉絲。"
+          }
+        ],
+        lorebook: [
+          {
+            id: "lore_01",
+            keywords: "噴泉池,宴會,落水,譴責信",
+            content: "三天前皇宮春季宴會上，聖女莉潔跌入噴泉池導致高燒，現場所有貴族都認定是莉莉絲惡意推人。神殿與皇太子已正式向羅賽爾公爵府發出譴責信。"
+          },
+          {
+            id: "lore_02",
+            keywords: "羅賽爾公爵府,羅賽爾",
+            content: "帝國唯一世襲大公爵家族，掌握北方邊境軍權與礦脈，與皇室之間存在微妙的權力制衡關係。"
+          }
+        ],
+        timeline: [
+          {
+            id: "tl_01",
+            chapterRef: "序幕",
+            timeLabel: "帝國曆 412 年 · 春",
+            text: "莉莉絲帶著前世處刑的記憶重生，回到噴泉池事件後第三天的公爵府臥室。",
+            starred: true
+          }
+        ],
+        relationships: [
+          { charName: "亞歷山大（父親）", status: "極度失望與嚴厲戒備中，尚未知曉女兒已徹底悔悟。" },
+          { charName: "卡西爾（兄長）", status: "表面冷漠疏離、語帶嘲諷，實則仍在暗中關注她的安危。" },
+          { charName: "雷恩（皇太子）", status: "高度厭惡與防備，認定她的一切轉變皆是演戲。" },
+          { charName: "莉潔（聖女）", status: "心存畏懼，但尚未對她產生真正的恨意。" }
+        ],
+        chapters: [
+          {
+            id: "ch_01",
+            order: 1,
+            title: "第一章　羅賽爾公爵府的審判",
+            branchName: "",
+            summary: "重生回到噴泉池事件後第三天，面對父親與兄長冰冷的審問，莉莉絲決定不再狡辯，以冷靜坦誠的態度邁出挽回家族信任的第一步。",
+            plotGoal: "在父親與哥哥的審問下冷靜認錯，洗清家族對自己跋扈無理的成見。",
+            goalDone: false,
+            activeCastIds: ["char_duke", "char_brother"],
+            turns: [
+              {
+                id: "turn_init_1",
+                speakerType: "npc",
+                speakerLabel: "開場情境",
+                text: "羅賽爾公爵府內一片死寂。\n\n豪華的奢華臥室裡，沉重的遮光窗簾將午後的陽光擋在大半門外，空氣中瀰漫著令人窒息的壓迫感。\n\n亞歷山大·羅賽爾公爵面色鐵青地站在房門口，威嚴的雙眼裡沒有過往的慈愛與包容，只剩下沉痛的失望與疲憊。站在他身旁的少公爵卡西爾則緊貼著門框，雙手抱胸，那雙平日總是帶著寵溺笑意的藍眸，此刻卻透著極深的冷漠與疏離。\n\n「過來坐下。」亞歷山大沉聲開口，聲音沙啞而冰冷，「我想我們需要談談幾天前在皇宮宴會上發生的事情。」",
+                scene: {
+                  time: "午後 14:15 | 微陰 | 春季",
+                  location: "羅賽爾公爵府 · 莉莉絲臥室",
+                  attire: "莉莉絲：素色米白居家長裙｜公爵與少公爵：深色家族正裝"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       全域狀態管理與本地持久化
+       ========================================================= */
+    window.appState = {
+      projects: [],
+      activeProjectId: "proj_villainess_01",
+      activeChapterId: "ch_01",
+      prefs: {
+        theme: "light",
+        layoutMode: "novel",
+        fontFamily: '-apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", sans-serif',
+        fontSize: 17,
+        lineHeight: 1.95,
+        showCapsule: "show",
+        model: "gemini-3.5-flash",
+        pov: "first",
+        genre: "西方奇幻宮廷（華麗克制、重心理潛台詞與禮儀細節）",
+        dialogueRatio: "描寫與對白均衡",
+        pace: "自然推進（穩健發展衝突與轉折）",
+        memoryDepth: 20
+      }
+    };
+
+    function initApp() {
+      const savedData = localStorage.getItem("mozhu_novel_studio_v1");
+      if (savedData) {
+        try {
+          const parsed = JSON.parse(savedData);
+          if (parsed.projects && parsed.projects.length > 0) {
+            window.appState.projects = parsed.projects;
+            window.appState.activeProjectId = parsed.activeProjectId || parsed.projects[0].id;
+            window.appState.activeChapterId = parsed.activeChapterId || parsed.projects[0].chapters[0]?.id;
+          } else {
+            window.appState.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+          }
+          if (parsed.prefs) {
+            window.appState.prefs = { ...window.appState.prefs, ...parsed.prefs };
+          }
+        } catch (e) {
+          window.appState.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+        }
+      } else {
+        window.appState.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      }
+
+      // 自動將已停用的舊版模型名稱遷移至最新版 3.5 系列
+      if (!window.appState.prefs.model || window.appState.prefs.model === "gemini-2.5-flash") {
+        window.appState.prefs.model = "gemini-3.5-flash";
+      } else if (window.appState.prefs.model === "gemini-2.5-pro") {
+        window.appState.prefs.model = "gemini-3.5-pro";
+      }
+
+      const savedKey = localStorage.getItem("mozhu_gemini_api_key");
+      if (savedKey) document.getElementById("geminiApiKeyInput").value = savedKey;
+
+      applyVisualPrefs();
+      window.renderAll();
+    }
+
+    window.saveLocalState = (triggerCloud = true) => {
+      localStorage.setItem("mozhu_novel_studio_v1", JSON.stringify(window.appState));
+      if (triggerCloud && window.syncProjectToCloud) {
+        const proj = getActiveProject();
+        if (proj) window.syncProjectToCloud(proj);
+      }
+    };
+
+    function getActiveProject() {
+      return window.appState.projects.find(p => p.id === window.appState.activeProjectId) || window.appState.projects[0];
+    }
+
+    function getActiveChapter() {
+      const proj = getActiveProject();
+      if (!proj) return null;
+      return proj.chapters.find(c => c.id === window.appState.activeChapterId) || proj.chapters[0];
+    }
+
+    /* =========================================================
+       視圖與主題切換
+       ========================================================= */
+    function switchView(viewName) {
+      document.querySelectorAll(".view-container").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
+
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelector(`.nav-tab[data-view="${viewName}"]`).classList.add("active");
+
+      if (viewName === "bookshelf") renderBookshelf();
+      if (viewName === "studio") renderStudio();
+      if (viewName === "writing") renderWritingRoom();
+    }
+
+    function applyVisualPrefs() {
+      const p = window.appState.prefs;
+      document.documentElement.setAttribute("data-theme", p.theme);
+      document.documentElement.style.setProperty("--font-reader", p.fontFamily);
+      document.documentElement.style.setProperty("--reader-size", p.fontSize + "px");
+      document.documentElement.style.setProperty("--reader-lh", p.lineHeight);
+
+      const modelSel = document.getElementById("modelSelect");
+      if ([...modelSel.options].some(o => o.value === p.model)) {
+        modelSel.value = p.model;
+      } else {
+        modelSel.value = "gemini-3.5-flash";
+        p.model = "gemini-3.5-flash";
+      }
+
+      document.getElementById("fontSizeVal").textContent = p.fontSize;
+      document.getElementById("fontSizeRange").value = p.fontSize;
+      document.getElementById("lineHeightVal").textContent = p.lineHeight;
+      document.getElementById("lineHeightRange").value = p.lineHeight;
+
+      document.getElementById("dirPov").value = p.pov;
+      document.getElementById("dirGenre").value = p.genre;
+      document.getElementById("dirDialogueRatio").value = p.dialogueRatio;
+      document.getElementById("dirPace").value = p.pace;
+      document.getElementById("memDepthRange").value = p.memoryDepth;
+      document.getElementById("memDepthVal").textContent = p.memoryDepth;
+
+      const stage = document.getElementById("novelStage");
+      stage.className = `novel-stage mode-${p.layoutMode}`;
+
+      // 同步更新設定視窗內的按鈕選中狀態
+      document.querySelectorAll("#themePills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.val === p.theme));
+      document.querySelectorAll("#layoutModePills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.val === p.layoutMode));
+      document.querySelectorAll("#capsulePills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.val === p.showCapsule));
+      document.querySelectorAll("#fontPills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.font === p.fontFamily));
+    }
+
+    function toggleTheme() {
+      window.appState.prefs.theme = window.appState.prefs.theme === "light" ? "dark" : "light";
+      applyVisualPrefs();
+      saveLocalState(false);
+    }
+
+    function setTheme(val) {
+      window.appState.prefs.theme = val;
+      applyVisualPrefs();
+      saveLocalState(false);
+    }
+
+    function setLayoutMode(val) {
+      window.appState.prefs.layoutMode = val;
+      applyVisualPrefs();
+      saveLocalState(false);
+    }
+
+    function setReaderFont(btn) {
+      window.appState.prefs.fontFamily = btn.dataset.font;
+      applyVisualPrefs();
+      saveLocalState(false);
+    }
+
+    function setFontSize(val) {
+      window.appState.prefs.fontSize = Number(val);
+      applyVisualPrefs();
+      saveLocalState(false);
+    }
+
+    function setLineHeight(val) {
+      window.appState.prefs.lineHeight = Number(val);
+      applyVisualPrefs();
+      saveLocalState(false);
+    }
+
+    function setCapsuleVisibility(val) {
+      window.appState.prefs.showCapsule = val;
+      applyVisualPrefs();
+      renderWritingRoom();
+      saveLocalState(false);
+    }
+
+    function saveGlobalPrefs() {
+      window.appState.prefs.model = document.getElementById("modelSelect").value;
+      saveLocalState(false);
+    }
+
+    function saveDirectorPrefs() {
+      window.appState.prefs.pov = document.getElementById("dirPov").value;
+      window.appState.prefs.genre = document.getElementById("dirGenre").value;
+      window.appState.prefs.dialogueRatio = document.getElementById("dirDialogueRatio").value;
+      window.appState.prefs.pace = document.getElementById("dirPace").value;
+      window.appState.prefs.memoryDepth = Number(document.getElementById("memDepthRange").value);
+      saveLocalState(false);
+    }
+
+    function saveApiKey() {
+      const k = document.getElementById("geminiApiKeyInput").value.trim();
+      localStorage.setItem("mozhu_gemini_api_key", k);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    /* =========================================================
+       渲染：作品書架 & 章節時間線總覽
+       ========================================================= */
+    window.renderAll = () => {
+      renderBookshelf();
+      renderStudio();
+      renderWritingRoom();
+    };
+
+    function renderBookshelf() {
+      const grid = document.getElementById("booksGrid");
+      grid.innerHTML = "";
+
+      window.appState.projects.forEach(proj => {
+        const isSelected = proj.id === window.appState.activeProjectId;
+        const card = document.createElement("div");
+        card.className = `book-card ${isSelected ? "selected" : ""}`;
+        card.onclick = () => {
+          window.appState.activeProjectId = proj.id;
+          if (!proj.chapters.find(c => c.id === window.appState.activeChapterId)) {
+            window.appState.activeChapterId = proj.chapters[0]?.id;
+          }
+          renderBookshelf();
+        };
+
+        const tagsHtml = (proj.tags || []).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join("");
+        const coverHtml = proj.coverUrl
+          ? `<img src="${escapeHtml(proj.coverUrl)}" class="book-cover" alt="封面" />`
+          : `<div class="book-cover">${escapeHtml(proj.title.slice(0, 1))}</div>`;
+
+        card.innerHTML = `
+          <div class="book-card-top">
+            ${coverHtml}
+            <div class="book-meta">
+              <h3>${escapeHtml(proj.title)}</h3>
+              <div class="tag-list">${tagsHtml}</div>
+              <div class="book-desc">${escapeHtml(proj.worldBackground || "")}</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--text-muted); border-top:1px solid var(--border-color); padding-top:8px;">
+            <span>共 ${proj.chapters.length} 個章節 · ${proj.characters.length} 位角色</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-sm" onclick="event.stopPropagation(); window.appState.activeProjectId='${proj.id}'; switchView('studio')">設定庫</button>
+              <button class="btn-solid btn-sm" onclick="event.stopPropagation(); window.appState.activeProjectId='${proj.id}'; window.appState.activeChapterId='${proj.chapters[0]?.id || ""}'; switchView('writing')">繼續寫作</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      renderOverviewPanels();
+    }
+
+    function renderOverviewPanels() {
+      const proj = getActiveProject();
+      if (!proj) return;
+
+      document.getElementById("overviewProjectTitle").textContent = `《${proj.title}》章節目錄`;
+      document.getElementById("overviewProjectTags").textContent = (proj.tags || []).map(t => `#${t}`).join("  ");
+
+      // 章節目錄渲染
+      const chList = document.getElementById("chapterListContainer");
+      chList.innerHTML = "";
+      proj.chapters.forEach(ch => {
+        const div = document.createElement("div");
+        div.className = "chapter-item";
+        const branchTag = ch.branchName ? `<span class="branch-badge">⑂ 分支：${escapeHtml(ch.branchName)}</span>` : "";
+        div.innerHTML = `
+          <div class="chapter-item-header">
+            <span class="chapter-title-link" onclick="enterChapter('${ch.id}')">${escapeHtml(ch.title)}</span>
+            ${branchTag}
+          </div>
+          <div class="chapter-summary">${escapeHtml(ch.summary || "尚無百字前情提要（可點擊下方按鈕手動填寫或由 AI 自動濃縮）")}</div>
+          <div class="chapter-actions">
+            <button class="btn-solid btn-sm" onclick="enterChapter('${ch.id}')">進入寫作 ▸</button>
+            <button class="btn-sm" onclick="editChapterMetaById('${ch.id}')">✏️ 編輯名稱與摘要</button>
+            <button class="btn-sm" onclick="generateChapterSummaryAI('${ch.id}')">✨ AI 生成百字摘要</button>
+          </div>
+        `;
+        chList.appendChild(div);
+      });
+
+      // 時間線渲染
+      const tlContainer = document.getElementById("timelineContainer");
+      tlContainer.innerHTML = "";
+      (proj.timeline || []).forEach((node, idx) => {
+        const div = document.createElement("div");
+        div.className = `timeline-node ${node.starred ? "starred" : ""}`;
+        div.innerHTML = `
+          <div class="timeline-meta">
+            <span>${escapeHtml(node.chapterRef || "")} · ${escapeHtml(node.timeLabel || "")}</span>
+            <div>
+              <button class="btn-sm" style="border:none; padding:1px 5px;" onclick="toggleTimelineStar(${idx})" title="標記為核心記憶（永遠置頂給 AI）">${node.starred ? "★ 核心記憶" : "☆ 標記核心"}</button>
+              <button class="btn-sm" style="border:none; padding:1px 5px;" onclick="deleteTimelineNode(${idx})">✕</button>
+            </div>
+          </div>
+          <div>${escapeHtml(node.text)}</div>
+        `;
+        tlContainer.appendChild(div);
+      });
+
+      // 關係演變脈絡渲染
+      const relContainer = document.getElementById("relationshipContainer");
+      relContainer.innerHTML = "";
+      (proj.relationships || []).forEach(rel => {
+        const div = document.createElement("div");
+        div.className = "rel-card";
+        div.innerHTML = `<strong>${escapeHtml(rel.charName)}</strong><div>${escapeHtml(rel.status)}</div>`;
+        relContainer.appendChild(div);
+      });
+    }
+
+    function enterChapter(chId) {
+      window.appState.activeChapterId = chId;
+      switchView("writing");
+    }
+
+    function openNewProjectModal() {
+      const title = prompt("請輸入新小說專案名稱（例如：不存在的學園）：");
+      if (!title || !title.trim()) return;
+      const tagsRaw = prompt("請輸入世界觀標籤（用逗號分隔，例如：校園奇幻, 懸疑, 群像劇）：", "奇幻, 群像劇");
+      const newProj = {
+        id: "proj_" + Date.now(),
+        title: title.trim(),
+        tags: (tagsRaw || "").split(/[,，]/).map(s => s.trim()).filter(Boolean),
+        coverUrl: "",
+        worldBackground: "在這裡寫下故事的世界觀設定、前世今生或核心背景...",
+        currentSituation: "描述故事開局時的局勢與各方立場...",
+        openingScene: "夜色微涼，新的故事即將拉開序幕...",
+        userNotes: "",
+        characters: [
+          {
+            id: "char_mc_" + Date.now(),
+            roleType: "mc",
+            name: "女主角（主控）",
+            title: "故事主角",
+            ageHeight: "",
+            appearance: "",
+            personality: "冷靜敏銳，擁有獨立思考能力。",
+            speechStyle: "自然克制",
+            secret: ""
+          }
+        ],
+        lorebook: [],
+        timeline: [
+          { id: "tl_" + Date.now(), chapterRef: "第一章", timeLabel: "故事開端", text: "故事正式展開。", starred: true }
+        ],
+        relationships: [],
+        chapters: [
+          {
+            id: "ch_" + Date.now(),
+            order: 1,
+            title: "第一章　序幕",
+            branchName: "",
+            summary: "故事的開端。",
+            plotGoal: "建立開局氛圍與角色登場",
+            goalDone: false,
+            activeCastIds: [],
+            turns: [
+              {
+                id: "turn_" + Date.now(),
+                speakerType: "npc",
+                speakerLabel: "開場情境",
+                text: "夜色微涼，新的故事即將拉開序幕...",
+                scene: { time: "黃昏 | 晴朗", location: "初始場景", attire: "日常服飾" }
+              }
+            ]
+          }
+        ]
+      };
+
+      window.appState.projects.push(newProj);
+      window.appState.activeProjectId = newProj.id;
+      window.appState.activeChapterId = newProj.chapters[0].id;
+      saveLocalState(true);
+      renderBookshelf();
+    }
+
+    function createNewChapter() {
+      const proj = getActiveProject();
+      const nextNum = proj.chapters.length + 1;
+      const title = prompt("請輸入新章節名稱（例如：第二章　不存在的學園）：", `第${nextNum}章　新章節`);
+      if (!title || !title.trim()) return;
+      const summary = prompt("請輸入本章百字前情提要（可稍後再補寫）：", "");
+
+      const newCh = {
+        id: "ch_" + Date.now(),
+        order: nextNum,
+        title: title.trim(),
+        branchName: "",
+        summary: (summary || "").trim(),
+        plotGoal: "",
+        goalDone: false,
+        activeCastIds: proj.characters.filter(c => c.roleType !== "mc").slice(0, 2).map(c => c.id),
+        turns: []
+      };
+
+      proj.chapters.push(newCh);
+      window.appState.activeChapterId = newCh.id;
+      saveLocalState(true);
+      switchView("writing");
+    }
+
+    function editChapterMetaById(chId) {
+      const proj = getActiveProject();
+      const ch = proj.chapters.find(c => c.id === chId);
+      if (!ch) return;
+      const newTitle = prompt("修改章節名稱：", ch.title);
+      if (newTitle && newTitle.trim()) ch.title = newTitle.trim();
+      const newSummary = prompt("修改百字前情提要：", ch.summary || "");
+      if (newSummary !== null) ch.summary = newSummary.trim();
+      saveLocalState(true);
+      renderBookshelf();
+      renderWritingRoom();
+    }
+
+    function renameCurrentChapter() {
+      const ch = getActiveChapter();
+      if (ch) editChapterMetaById(ch.id);
+    }
+
+    function branchFromCurrentChapter() {
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      if (!ch) return;
+      const branchLabel = prompt("請為這條平行分支命名（例如：選擇當眾揭穿、暗中結盟線）：", "平行分線 A");
+      if (!branchLabel || !branchLabel.trim()) return;
+
+      const cloned = JSON.parse(JSON.stringify(ch));
+      cloned.id = "ch_branch_" + Date.now();
+      cloned.order = proj.chapters.length + 1;
+      cloned.branchName = branchLabel.trim();
+      proj.chapters.push(cloned);
+      window.appState.activeChapterId = cloned.id;
+      saveLocalState(true);
+      renderWritingRoom();
+      alert(`已從此處建立平行分支「${cloned.branchName}」，你可以放心測試不同劇情走向！`);
+    }
+
+    function addTimelineNodePrompt() {
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      const timeLabel = prompt("時間點標記（例如：帝國曆 412 年 · 春季茶會）：", "近期事件");
+      if (!timeLabel) return;
+      const text = prompt("事件內容描述：");
+      if (!text || !text.trim()) return;
+      proj.timeline.push({
+        id: "tl_" + Date.now(),
+        chapterRef: ch ? ch.title.split("　")[0] : "主線",
+        timeLabel: timeLabel.trim(),
+        text: text.trim(),
+        starred: false
+      });
+      saveLocalState(true);
+      renderOverviewPanels();
+    }
+
+    function toggleTimelineStar(idx) {
+      const proj = getActiveProject();
+      proj.timeline[idx].starred = !proj.timeline[idx].starred;
+      saveLocalState(true);
+      renderOverviewPanels();
+    }
+
+    function deleteTimelineNode(idx) {
+      if (!confirm("確定刪除此時間線節點？")) return;
+      const proj = getActiveProject();
+      proj.timeline.splice(idx, 1);
+      saveLocalState(true);
+      renderOverviewPanels();
+    }
+
+    function editRelationshipsModal() {
+      const proj = getActiveProject();
+      const currentText = (proj.relationships || []).map(r => `${r.charName}：${r.status}`).join("\n");
+      const updated = prompt("請直接編輯角色關係演變脈絡（每行一位角色，格式為「角色名：目前關係狀態」）：", currentText);
+      if (updated === null) return;
+      proj.relationships = updated.split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+        const parts = line.split(/[:：]/);
+        return { charName: parts[0]?.trim() || "角色", status: parts.slice(1).join("：").trim() || "" };
+      });
+      saveLocalState(true);
+      renderOverviewPanels();
+    }
+
+    /* =========================================================
+       渲染：創作工作室（角色卡、世界觀、關鍵字書）
+       ========================================================= */
+    function switchStudioTab(tabName) {
+      document.querySelectorAll(".studio-tab").forEach(b => b.classList.toggle("active", b.dataset.stab === tabName));
+      document.querySelectorAll(".studio-panel").forEach(p => p.style.display = "none");
+      document.getElementById(`stab-${tabName}`).style.display = "block";
+    }
+
+    function renderStudio() {
+      const proj = getActiveProject();
+      if (!proj) return;
+
+      document.getElementById("studioProjectHeading").textContent = `創作工作室 — 《${proj.title}》`;
+      document.getElementById("editProjectTitle").value = proj.title || "";
+      document.getElementById("editProjectTags").value = (proj.tags || []).join(", ");
+      document.getElementById("editWorldBackground").value = proj.worldBackground || "";
+      document.getElementById("editCurrentSituation").value = proj.currentSituation || "";
+      document.getElementById("editOpeningScene").value = proj.openingScene || "";
+      document.getElementById("editUserNotes").value = proj.userNotes || "";
+
+      // 渲染全角色人格卡
+      const grid = document.getElementById("castGrid");
+      grid.innerHTML = "";
+      const roleMap = { mc: "主控（玩家）", main: "主要角色", sub: "群像配角" };
+
+      proj.characters.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "char-card";
+        card.innerHTML = `
+          <div class="char-card-header">
+            <div>
+              <strong style="font-size:1.02rem;">${escapeHtml(c.name)}</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(c.title || "")} ${c.ageHeight ? `· ${escapeHtml(c.ageHeight)}` : ""}</div>
+            </div>
+            <span class="role-pill">${roleMap[c.roleType] || "角色"}</span>
+          </div>
+          ${c.appearance ? `<div class="char-field"><span>外貌衣著：</span>${escapeHtml(c.appearance)}</div>` : ""}
+          ${c.personality ? `<div class="char-field"><span>性格底色：</span>${escapeHtml(c.personality)}</div>` : ""}
+          ${c.speechStyle ? `<div class="char-field"><span>說話口吻：</span>${escapeHtml(c.speechStyle)}</div>` : ""}
+          ${c.secret ? `<div class="char-field"><span>態度與秘密：</span>${escapeHtml(c.secret)}</div>` : ""}
+          <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end;">
+            <button class="btn-sm" onclick="openCharacterModal('${c.id}')">✏️ 修改設定</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // 渲染關鍵字書
+      const loreList = document.getElementById("loreListContainer");
+      loreList.innerHTML = "";
+      if (!proj.lorebook || proj.lorebook.length === 0) {
+        loreList.innerHTML = `<p class="hint-text">尚未建立關鍵字詞條。</p>`;
+      } else {
+        proj.lorebook.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "chapter-item";
+          div.innerHTML = `
+            <div class="chapter-item-header">
+              <strong>觸發關鍵字：${escapeHtml(item.keywords)}</strong>
+              <button class="btn-sm" onclick="deleteLoreEntry(${idx})">🗑️ 刪除</button>
+            </div>
+            <div class="chapter-summary" style="margin-bottom:0;">${escapeHtml(item.content)}</div>
+          `;
+          loreList.appendChild(div);
+        });
+      }
+    }
+
+    function openCharacterModal(charId = null) {
+      const proj = getActiveProject();
+      const delBtn = document.getElementById("deleteCharBtn");
+
+      if (charId) {
+        const c = proj.characters.find(x => x.id === charId);
+        document.getElementById("charModalTitle").textContent = `編輯角色卡：${c.name}`;
+        document.getElementById("charEditId").value = c.id;
+        document.getElementById("charRoleType").value = c.roleType || "main";
+        document.getElementById("charName").value = c.name || "";
+        document.getElementById("charTitle").value = c.title || "";
+        document.getElementById("charAgeHeight").value = c.ageHeight || "";
+        document.getElementById("charAppearance").value = c.appearance || "";
+        document.getElementById("charPersonality").value = c.personality || "";
+        document.getElementById("charSpeechStyle").value = c.speechStyle || "";
+        document.getElementById("charSecret").value = c.secret || "";
+        delBtn.style.display = "inline-flex";
+      } else {
+        document.getElementById("charModalTitle").textContent = "新增角色人格設定卡";
+        document.getElementById("charEditId").value = "";
+        document.getElementById("charRoleType").value = "main";
+        document.getElementById("charName").value = "";
+        document.getElementById("charTitle").value = "";
+        document.getElementById("charAgeHeight").value = "";
+        document.getElementById("charAppearance").value = "";
+        document.getElementById("charPersonality").value = "";
+        document.getElementById("charSpeechStyle").value = "";
+        document.getElementById("charSecret").value = "";
+        delBtn.style.display = "none";
+      }
+      openModal("charModal");
+    }
+
+    function saveCharacterCard() {
+      const proj = getActiveProject();
+      const id = document.getElementById("charEditId").value;
+      const name = document.getElementById("charName").value.trim();
+      if (!name) {
+        alert("請填寫角色姓名！");
+        return;
+      }
+
+      const payload = {
+        id: id || "char_" + Date.now(),
+        roleType: document.getElementById("charRoleType").value,
+        name,
+        title: document.getElementById("charTitle").value.trim(),
+        ageHeight: document.getElementById("charAgeHeight").value.trim(),
+        appearance: document.getElementById("charAppearance").value.trim(),
+        personality: document.getElementById("charPersonality").value.trim(),
+        speechStyle: document.getElementById("charSpeechStyle").value.trim(),
+        secret: document.getElementById("charSecret").value.trim()
+      };
+
+      if (id) {
+        const idx = proj.characters.findIndex(c => c.id === id);
+        if (idx !== -1) proj.characters[idx] = payload;
+      } else {
+        proj.characters.push(payload);
+      }
+
+      saveLocalState(true);
+      closeModal("charModal");
+      renderStudio();
+      renderWritingRoom();
+    }
+
+    function deleteCharacter() {
+      const proj = getActiveProject();
+      const id = document.getElementById("charEditId").value;
+      if (!id || !confirm("確定要刪除這張角色設定卡嗎？")) return;
+      proj.characters = proj.characters.filter(c => c.id !== id);
+      saveLocalState(true);
+      closeModal("charModal");
+      renderStudio();
+      renderWritingRoom();
+    }
+
+    function saveWorldSettings() {
+      const proj = getActiveProject();
+      proj.title = document.getElementById("editProjectTitle").value.trim() || proj.title;
+      proj.tags = document.getElementById("editProjectTags").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      proj.worldBackground = document.getElementById("editWorldBackground").value.trim();
+      proj.currentSituation = document.getElementById("editCurrentSituation").value.trim();
+      proj.openingScene = document.getElementById("editOpeningScene").value.trim();
+      saveLocalState(true);
+      renderStudio();
+      alert("故事背景與開場設定已儲存！");
+    }
+
+    function saveUserNotes() {
+      const proj = getActiveProject();
+      proj.userNotes = document.getElementById("editUserNotes").value.trim();
+      saveLocalState(true);
+      alert("置頂使用者筆記已更新，下一回合立即生效！");
+    }
+
+    function openLoreModal() {
+      const keywords = prompt("請輸入觸發關鍵字（多個關鍵字請用逗號分隔，例如：神殿,聖女,教皇）：");
+      if (!keywords || !keywords.trim()) return;
+      const content = prompt("請輸入對應的世界觀設定內容：");
+      if (!content || !content.trim()) return;
+      const proj = getActiveProject();
+      proj.lorebook.push({ id: "lore_" + Date.now(), keywords: keywords.trim(), content: content.trim() });
+      saveLocalState(true);
+      renderStudio();
+    }
+
+    function deleteLoreEntry(idx) {
+      if (!confirm("確定刪除此關鍵字詞條？")) return;
+      const proj = getActiveProject();
+      proj.lorebook.splice(idx, 1);
+      saveLocalState(true);
+      renderStudio();
+    }
+
+    /* =========================================================
+       渲染：沉浸寫作室（雙色台詞高亮、場記卡、在場角色勾選器）
+       ========================================================= */
+    function renderWritingRoom() {
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      if (!proj || !ch) return;
+
+      const branchSuffix = ch.branchName ? `（⑂ ${ch.branchName}）` : "";
+      document.getElementById("activeChapterTitle").textContent = ch.title + branchSuffix;
+
+      // 渲染本章目標
+      const goalCheck = document.getElementById("chapterGoalCheck");
+      const goalText = document.getElementById("chapterGoalText");
+      goalCheck.checked = !!ch.goalDone;
+      goalText.textContent = ch.plotGoal || "點擊右側「編輯目標」設定本章寫作備忘...";
+      goalText.className = ch.goalDone ? "plot-goal-done" : "";
+
+      // 渲染在場角色勾選器 & @點名選單
+      const chipsWrap = document.getElementById("activeCastChips");
+      const mentionSelect = document.getElementById("mentionSelect");
+      chipsWrap.innerHTML = "";
+      mentionSelect.innerHTML = `<option value="">@ 點名發言...</option>`;
+
+      const npcs = proj.characters.filter(c => c.roleType !== "mc");
+      if (!ch.activeCastIds) ch.activeCastIds = [];
+
+      npcs.forEach(npc => {
+        const isPresent = ch.activeCastIds.includes(npc.id);
+        const chip = document.createElement("button");
+        chip.className = `cast-chip ${isPresent ? "present" : ""}`;
+        chip.textContent = (isPresent ? "✓ " : "+ ") + npc.name;
+        chip.onclick = () => {
+          if (ch.activeCastIds.includes(npc.id)) {
+            ch.activeCastIds = ch.activeCastIds.filter(id => id !== npc.id);
+          } else {
+            ch.activeCastIds.push(npc.id);
+          }
+          saveLocalState(true);
+          renderWritingRoom();
+        };
+        chipsWrap.appendChild(chip);
+
+        const opt = document.createElement("option");
+        opt.value = npc.name;
+        opt.textContent = `@ ${npc.name}`;
+        mentionSelect.appendChild(opt);
+      });
+
+      // 渲染小說正文段落
+      const stage = document.getElementById("novelStage");
+      stage.innerHTML = "";
+      const mcChar = proj.characters.find(c => c.roleType === "mc");
+      const mcName = mcChar ? mcChar.name : "主控";
+
+      (ch.turns || []).forEach((turn, index) => {
+        const block = document.createElement("div");
+        const isMc = turn.speakerType === "mc";
+        block.className = `turn-block ${isMc ? "mc-turn" : "npc-turn"}`;
+        block.id = `turn-block-${turn.id}`;
+
+        const speakerDisplay = isMc ? mcName : (turn.speakerLabel || proj.title);
+        const formattedHtml = formatNovelParagraphs(turn.text, isMc);
+
+        let capsuleHtml = "";
+        if (!isMc && turn.scene && window.appState.prefs.showCapsule === "show") {
+          const s = turn.scene;
+          capsuleHtml = `
+            <div class="scene-capsule">
+              <div>${escapeHtml(s.time || "")} ｜ 地點：${escapeHtml(s.location || "")}</div>
+              ${s.attire ? `<div>衣著：${escapeHtml(s.attire)}</div>` : ""}
+            </div>
+          `;
+        }
+
+        const isLastTurn = index === ch.turns.length - 1;
+        const rerollBtn = !isMc && isLastTurn
+          ? `<button onclick="rerollLastTurn()" title="換個寫法重生成這一段">🔄 重寫</button>`
+          : "";
+        const continueBtn = isMc && isLastTurn
+          ? `<button class="btn-solid" onclick="rerollLastTurn()" title="讓在場角色接續回應這一段劇情">▸ 請角色回應</button>`
+          : "";
+
+        block.innerHTML = `
+          <div class="turn-speaker-label">${escapeHtml(speakerDisplay)}</div>
+          <div class="turn-text" id="turn-text-${turn.id}">${formattedHtml}</div>
+          ${capsuleHtml}
+          <div class="turn-actions">
+            ${continueBtn}
+            <button onclick="startEditTurn('${turn.id}')">✏️ 修改內文</button>
+            ${rerollBtn}
+            <button onclick="deleteTurn('${turn.id}')">🗑️ 刪除</button>
+          </div>
+        `;
+        stage.appendChild(block);
+      });
+    }
+
+    // 小說級雙色台詞與暗想格式化
+    function formatNovelParagraphs(rawText, isMc) {
+      const dlgClass = isMc ? "dlg-mc" : "dlg-npc";
+      return (rawText || "")
+        .split(/\n+/)
+        .filter(line => line.trim() !== "")
+        .map(line => {
+          let safe = escapeHtml(line);
+          // 標示「」與 "" 內的台詞顏色
+          safe = safe.replace(/(「[^」]+」|『[^』]+』|"[^"]+")/g, `<span class="${dlgClass}">$1</span>`);
+          // 標示 *...* 內的暗想與微動作斜體
+          safe = safe.replace(/\*([^*]+)\*/g, `<span class="inner-thought">*$1*</span>`);
+          return `<p>${safe}</p>`;
+        })
+        .join("");
+    }
+
+    function toggleChapterGoalDone() {
+      const ch = getActiveChapter();
+      if (!ch) return;
+      ch.goalDone = document.getElementById("chapterGoalCheck").checked;
+      saveLocalState(true);
+      renderWritingRoom();
+    }
+
+    function editChapterGoal() {
+      const ch = getActiveChapter();
+      if (!ch) return;
+      const goal = prompt("輸入本章寫作目標或情節備忘：", ch.plotGoal || "");
+      if (goal !== null) {
+        ch.plotGoal = goal.trim();
+        ch.goalDone = false;
+        saveLocalState(true);
+        renderWritingRoom();
+      }
+    }
+
+    /* =========================================================
+       寫作工具列操作（臺詞、暗想、@點名、!指令、段落編輯）
+       ========================================================= */
+    function insertWrapper(prefix, suffix) {
+      const ta = document.getElementById("composerInput");
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.substring(start, end);
+      const replacement = prefix + selected + suffix;
+      ta.value = ta.value.substring(0, start) + replacement + ta.value.substring(end);
+      ta.focus();
+      const cursorPos = selected ? start + replacement.length : start + prefix.length;
+      ta.setSelectionRange(cursorPos, cursorPos);
+    }
+
+    function insertMention(sel) {
+      const val = sel.value;
+      if (!val) return;
+      const ta = document.getElementById("composerInput");
+      ta.value = `@${val} ` + ta.value;
+      sel.value = "";
+      ta.focus();
+    }
+
+    function insertDirectorPrefix() {
+      const ta = document.getElementById("composerInput");
+      if (!ta.value.includes("!導演指令：")) {
+        ta.value = ta.value + (ta.value ? "\n" : "") + "!導演指令：";
+      }
+      ta.focus();
+    }
+
+    function handleComposerKeydown(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        submitTurn();
+      }
+    }
+
+    function startEditTurn(turnId) {
+      const ch = getActiveChapter();
+      const turn = ch.turns.find(t => t.id === turnId);
+      if (!turn) return;
+      const textDiv = document.getElementById(`turn-text-${turnId}`);
+      textDiv.innerHTML = `
+        <textarea class="inline-edit-area" id="edit-area-${turnId}">${escapeHtml(turn.text)}</textarea>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-solid btn-sm" onclick="saveEditTurn('${turnId}')">💾 儲存修改</button>
+          <button class="btn-sm" onclick="renderWritingRoom()">取消</button>
+        </div>
+      `;
+    }
+
+    function saveEditTurn(turnId) {
+      const ch = getActiveChapter();
+      const turn = ch.turns.find(t => t.id === turnId);
+      const newVal = document.getElementById(`edit-area-${turnId}`).value.trim();
+      if (turn && newVal) {
+        turn.text = newVal;
+        saveLocalState(true);
+      }
+      renderWritingRoom();
+    }
+
+    function deleteTurn(turnId) {
+      if (!confirm("確定要刪除這一段劇情嗎？")) return;
+      const ch = getActiveChapter();
+      ch.turns = ch.turns.filter(t => t.id !== turnId);
+      saveLocalState(true);
+      renderWritingRoom();
+    }
+
+    /* =========================================================
+       Gemini API 核心串接（防串角 Prompt 引擎 + 尖峰塞車自動備援重試）
+       ========================================================= */
+    const MODEL_FALLBACK_CHAIN = [
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-pro"
+    ];
+
+    function getGeminiApiKey() {
+      const key = localStorage.getItem("mozhu_gemini_api_key") || document.getElementById("geminiApiKeyInput").value.trim();
+      if (!key) {
+        openModal("settingsModal");
+        alert("請先貼上你的 Gemini API Key 才能開始生成劇情！");
+        return null;
+      }
+      return key;
+    }
+
+    function buildSystemPrompt(proj, ch, userActionText) {
+      const prefs = window.appState.prefs;
+      const mc = proj.characters.find(c => c.roleType === "mc");
+      const presentNpcs = proj.characters.filter(c => c.roleType !== "mc" && (ch.activeCastIds || []).includes(c.id));
+      const absentNpcs = proj.characters.filter(c => c.roleType !== "mc" && !(ch.activeCastIds || []).includes(c.id));
+
+      // 動態檢索觸發的關鍵字書
+      const recentContextText = (ch.turns || []).slice(-6).map(t => t.text).join("\n") + "\n" + userActionText;
+      const triggeredLore = (proj.lorebook || []).filter(entry => {
+        const kws = entry.keywords.split(/[,，]/).map(k => k.trim()).filter(Boolean);
+        return kws.some(kw => recentContextText.includes(kw));
+      });
+
+      // 置頂星號核心事件
+      const starredEvents = (proj.timeline || []).filter(t => t.starred).map(t => `- [${t.timeLabel}] ${t.text}`).join("\n");
+
+      const povInstruction = prefs.pov === "first"
+        ? `採用「第一人稱（我）」指代主控（${mc ? mc.name : "女主角"}），或以緊密貼近主控視角的筆法敘事。`
+        : `採用「第三人稱」直接稱呼主控名字（${mc ? mc.name : "女主角"}）進行小說敘事。`;
+
+      let prompt = `你是一位頂尖的中文小說創作者與群像劇導演。這是一場純粹的虛構文學創作，請完全尊重作者設定的戲劇衝突、權謀張力與人物性格，不說教、不擅自洗白角色。\n\n`;
+      prompt += `【作品與世界觀】\n作品：《${proj.title}》\n背景：${proj.worldBackground}\n當前局勢：${proj.currentSituation}\n`;
+
+      if (proj.userNotes) {
+        prompt += `\n【置頂作者鐵律（必須100%遵守）】\n${proj.userNotes}\n`;
+      }
+
+      if (starredEvents) {
+        prompt += `\n【核心歷史記憶（不可遺忘）】\n${starredEvents}\n`;
+      }
+
+      if (mc) {
+        prompt += `\n【主控角色設定（由作者扮演，嚴禁代主控做重大決定或說出違背人設的話）】\n姓名：${mc.name}（${mc.title}）｜外貌：${mc.appearance}｜性格：${mc.personality}｜口吻：${mc.speechStyle}\n`;
+      }
+
+      prompt += `\n【防串角核心指令 · 當前在場角色名單】\n`;
+      if (presentNpcs.length > 0) {
+        presentNpcs.forEach(npc => {
+          prompt += `● ${npc.name}（${npc.title}，${npc.ageHeight}）\n  - 外貌：${npc.appearance}\n  - 性格：${npc.personality}\n  - 說話口吻：${npc.speechStyle}\n  - 態度與秘密：${npc.secret}\n`;
+        });
+      } else {
+        prompt += `目前場上無其他主要角色（僅有主控獨處或路人侍從）。\n`;
+      }
+
+      if (absentNpcs.length > 0) {
+        prompt += `\n【不在場角色（嚴禁憑空出現或插話）】\n以下角色目前不在現場：${absentNpcs.map(c => c.name).join("、")}。除非劇情有合理傳喚，否則絕不可讓他們突然開口。\n`;
+      }
+
+      if (triggeredLore.length > 0) {
+        prompt += `\n【觸發的關鍵字書設定】\n` + triggeredLore.map(l => `- (${l.keywords})：${l.content}`).join("\n") + "\n";
+      }
+
+      prompt += `\n【敘事風格規範】\n`;
+      prompt += `1. ${povInstruction}\n`;
+      prompt += `2. 文體風格：${prefs.genre}。\n`;
+      prompt += `3. 對話比重：${prefs.dialogueRatio}；劇情節奏：${prefs.pace}。\n`;
+      prompt += `4. 若作者輸入中包含「@角色名」，請務必讓該指定角色主導本回合的反應與對話；若包含「!導演指令：」，請在幕後自然落實該劇情安排，不要在正文中復述指令字眼。\n`;
+      prompt += `5. 所有角色的對話請務必使用「」括起來；內心獨白或微妙心理活動可用 *...* 標示。\n`;
+      prompt += `6. 嚴格輸出為合法 JSON 格式，包含以下欄位（不要輸出任何劇情摘要欄位）：\n`;
+      prompt += `   - "narration": 小說正文（約 300~550 字，分段自然，重眼神、動作與潛台詞）。\n`;
+      prompt += `   - "scene": 物件，包含 "time"（時間｜天氣｜季節）、"location"（當前地點）、"attire"（主要在場人物當前衣著）。\n`;
+
+      return prompt;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function callGeminiAPI(systemPrompt, contents, useJson = true, triedModels = []) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return null;
+
+      const preferred = window.appState.prefs.model || "gemini-3.5-flash";
+      const candidates = [preferred, ...MODEL_FALLBACK_CHAIN.filter(m => m !== preferred)];
+      const model = candidates.find(m => !triedModels.includes(m));
+
+      if (!model) {
+        throw new Error("目前 Google AI 伺服器全線尖峰塞車中，請稍候 15 秒後再點一次「▸ 請角色回應」。");
+      }
+
+      const loadingEl = document.getElementById("writingLoading");
+      if (triedModels.length > 0 && loadingEl) {
+        loadingEl.textContent = `✒️ 偵測到伺服器尖峰，自動切換備援線路（${model}）推演中...`;
+      }
+
+      const body = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        safetySettings: [
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+        ],
+        generationConfig: {
+          temperature: 0.85
+        }
+      };
+
+      if (useJson) {
+        body.generationConfig.responseMimeType = "application/json";
+      }
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        }
+      );
+
+      const data = await res.json();
+      if (data.error) {
+        const msg = data.error.message || "";
+        const isTransientOrUnavailable =
+          res.status === 503 ||
+          res.status === 429 ||
+          msg.includes("high demand") ||
+          msg.includes("overloaded") ||
+          msg.includes("temporarily") ||
+          msg.includes("no longer available") ||
+          msg.includes("not found") ||
+          msg.includes("not supported");
+
+        if (isTransientOrUnavailable) {
+          await sleep(900);
+          return await callGeminiAPI(systemPrompt, contents, useJson, [...triedModels, model]);
+        }
+        throw new Error(msg);
+      }
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+
+    async function submitTurn() {
+      const inputEl = document.getElementById("composerInput");
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      if (!proj || !ch) return;
+
+      const mcTurn = {
+        id: "turn_" + Date.now(),
+        speakerType: "mc",
+        text
+      };
+      ch.turns.push(mcTurn);
+      inputEl.value = "";
+      document.getElementById("suggestionsTray").classList.remove("open");
+      renderWritingRoom();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+
+      await generateNextNpcTurn(proj, ch, text);
+    }
+
+    async function generateNextNpcTurn(proj, ch, latestActionText) {
+      const loading = document.getElementById("writingLoading");
+      loading.textContent = "✒️ 正在推演劇情與角色反應...";
+      loading.style.display = "block";
+
+      try {
+        const depth = window.appState.prefs.memoryDepth || 20;
+        const recentTurns = ch.turns.slice(-depth);
+        const contents = recentTurns.map(t => ({
+          role: t.speakerType === "mc" ? "user" : "model",
+          parts: [{ text: t.text }]
+        }));
+
+        const systemPrompt = buildSystemPrompt(proj, ch, latestActionText);
+        const raw = await callGeminiAPI(systemPrompt, contents, true);
+        if (!raw) {
+          loading.style.display = "none";
+          return;
+        }
+
+        const parsed = JSON.parse(raw);
+        ch.turns.push({
+          id: "turn_" + Date.now(),
+          speakerType: "npc",
+          speakerLabel: proj.title,
+          text: parsed.narration || raw,
+          scene: parsed.scene || null
+        });
+
+        saveLocalState(true);
+        renderWritingRoom();
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+      } catch (err) {
+        alert("生成失敗：" + err.message);
+      } finally {
+        loading.style.display = "none";
+      }
+    }
+
+    async function rerollLastTurn() {
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      if (!ch || ch.turns.length === 0) return;
+
+      if (ch.turns[ch.turns.length - 1].speakerType === "npc") {
+        ch.turns.pop();
+        renderWritingRoom();
+      }
+      const lastMc = [...ch.turns].reverse().find(t => t.speakerType === "mc");
+      await generateNextNpcTurn(proj, ch, lastMc ? lastMc.text : "");
+    }
+
+    async function requestInspiration() {
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      const tray = document.getElementById("suggestionsTray");
+      const list = document.getElementById("suggestionsList");
+
+      tray.classList.add("open");
+      list.innerHTML = `<div class="hint-text">正在構思符合主控人設的 3 個行動靈感...</div>`;
+
+      try {
+        const mc = proj.characters.find(c => c.roleType === "mc");
+        const recent = ch.turns.slice(-4).map(t => t.text).join("\n\n");
+        const sys = `你是小說創作靈感助手。請根據主控設定（${mc ? mc.name + "：" + mc.personality : "女主角"}）與目前劇情，提供 3 個不同策略方向（例如：冷靜試探、優雅破局、暗自盤算）的主控下一步行動與台詞。請直接輸出 JSON 陣列 ["選項1", "選項2", "選項3"]，台詞請用「」標示，動作或暗想可用 *...* 標示。`;
+        const raw = await callGeminiAPI(sys, [{ role: "user", parts: [{ text: `【近期劇情】\n${recent}` }] }], true);
+        const arr = JSON.parse(raw);
+
+        list.innerHTML = "";
+        (arr || []).forEach(item => {
+          const btn = document.createElement("button");
+          btn.className = "suggestion-item";
+          btn.textContent = item;
+          btn.onclick = () => {
+            document.getElementById("composerInput").value = item;
+            tray.classList.remove("open");
+            document.getElementById("composerInput").focus();
+          };
+          list.appendChild(btn);
+        });
+      } catch (err) {
+        list.innerHTML = `<div class="hint-text">靈感生成失敗：${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function generateChapterSummaryAI(chId) {
+      const proj = getActiveProject();
+      const ch = proj.chapters.find(c => c.id === chId);
+      if (!ch || !ch.turns || ch.turns.length === 0) {
+        alert("這個章節目前還沒有正文內容喔！");
+        return;
+      }
+      const fullText = ch.turns.map(t => t.text).join("\n\n");
+      try {
+        const sys = "你是一位專業小說編輯。請將以下章節正文濃縮為 80～100 字以內的繁體中文「章節前情提要」，文字要精煉有小說感，不要條列，直接輸出一段話。";
+        const summary = await callGeminiAPI(sys, [{ role: "user", parts: [{ text: fullText.slice(0, 12000) }] }], false);
+        if (summary) {
+          ch.summary = summary.trim();
+          saveLocalState(true);
+          renderBookshelf();
+        }
+      } catch (err) {
+        alert("摘要生成失敗：" + err.message);
+      }
+    }
+
+    /* =========================================================
+       匯出與備份工具（TXT / MD / 完整 JSON）
+       ========================================================= */
+    function exportChapterText(format) {
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      if (!ch) return;
+
+      let content = format === "md"
+        ? `# ${proj.title}\n## ${ch.title}\n\n> ${ch.summary || ""}\n\n---\n\n`
+        : `${proj.title}\n${ch.title}\n========================================\n\n`;
+
+      content += (ch.turns || []).map(t => t.text).join("\n\n");
+      downloadFile(content, `${proj.title}_${ch.title}.${format}`, "text/plain;charset=utf-8");
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(window.appState, null, 2);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadFile(dataStr, `墨築NovelStudio_完整備份_${dateStr}.json`, "application/json");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.projects) throw new Error("備份檔格式不符");
+          window.appState = imported;
+          saveLocalState(true);
+          applyVisualPrefs();
+          window.renderAll();
+          alert("備份還原成功！");
+        } catch (err) {
+          alert("匯入失敗：" + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 啟動應用程式
+    initApp();
+  </script>
+</body>
+</html>
