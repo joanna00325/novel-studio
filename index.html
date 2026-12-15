@@ -681,6 +681,24 @@
       color: var(--text-muted);
       margin-bottom: 6px;
       letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streaming-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: var(--text-main);
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blinkCursor 0.85s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
 
     .turn-text p {
@@ -960,9 +978,9 @@
     </div>
 
     <div class="topbar-right">
-      <select id="modelSelect" title="切換敘事引擎等級" onchange="saveGlobalPrefs()">
-        <option value="gemini-3.5-flash-lite">Story 模式 (3.5 Flash-Lite · 日常順寫)</option>
-        <option value="gemini-3.5-flash">Story+ 模式 (3.5 Flash · 細膩敘事)</option>
+      <select id="modelSelect" title="切換敘事引擎等級（即時串流輸出＋遇塞車自動備援）" onchange="saveGlobalPrefs()">
+        <option value="gemini-3.5-flash">Story+ 模式 (3.5 Flash · 串流主力)</option>
+        <option value="gemini-3.5-flash-lite">Story 模式 (3.5 Flash-Lite · 極速串流)</option>
         <option value="gemini-3.5-pro">Cinema 模式 (3.5 Pro · 高潮長文)</option>
       </select>
 
@@ -1155,7 +1173,7 @@
         <div id="suggestionsList" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
 
-      <div class="loading-bar" id="writingLoading">✒️ 正在推演劇情與角色反應...</div>
+      <div class="loading-bar" id="writingLoading">✒️ 正在連線推演劇情...</div>
 
       <div class="composer-box">
         <textarea id="composerInput" class="composer-textarea" placeholder="寫下主控的行動、神態與台詞...（按 Cmd/Ctrl + Enter 送出）" onkeydown="handleComposerKeydown(event)"></textarea>
@@ -1172,7 +1190,8 @@
           </div>
 
           <div class="tool-group">
-            <button class="btn-solid" onclick="submitTurn()">推進劇情 ▸</button>
+            <button class="btn-sm" id="stopStreamBtn" style="display:none; color:#c83e4d; border-color:#c83e4d;" onclick="abortCurrentStream()">⏹ 停止生成</button>
+            <button class="btn-solid" id="submitTurnBtn" onclick="submitTurn()">推進劇情 ▸</button>
           </div>
         </div>
       </div>
@@ -1286,9 +1305,9 @@
       </div>
 
       <div class="form-group">
-        <label>記憶回溯深度（最近對話回合數）：<span id="memDepthVal">20</span> 回合</label>
-        <input type="range" id="memDepthRange" min="8" max="40" step="2" value="20" oninput="document.getElementById('memDepthVal').textContent=this.value; saveDirectorPrefs();" />
-        <span class="hint-text">置頂筆記、關鍵字書與標記 ★ 的核心事件永遠不會被遺忘。</span>
+        <label>記憶回溯深度（最近對話回合數）：<span id="memDepthVal">14</span> 回合</label>
+        <input type="range" id="memDepthRange" min="6" max="40" step="2" value="14" oninput="document.getElementById('memDepthVal').textContent=this.value; saveDirectorPrefs();" />
+        <span class="hint-text">適度調低回合數可讓串流首字反應更快；置頂筆記、關鍵字書與標記 ★ 的核心事件永遠不會被遺忘。</span>
       </div>
     </div>
   </div>
@@ -1306,7 +1325,7 @@
       <div class="form-group">
         <label>Gemini API Key（必填，僅儲存於你的瀏覽器本地）</label>
         <input type="password" id="geminiApiKeyInput" placeholder="貼上 AIza... 開頭的 Gemini API Key" onchange="saveApiKey()" />
-        <span class="hint-text">已啟用虛構文學寬鬆過濾設定（BLOCK_NONE），減少劇情創作被誤擋。</span>
+        <span class="hint-text">已啟用 SSE 即時逐字串流輸出、虛構文學寬鬆過濾（BLOCK_NONE）與尖峰塞車自動備援切換。</span>
       </div>
 
       <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 0;" />
@@ -1483,7 +1502,6 @@
       text.textContent = "同步中...";
 
       try {
-        // 拆分為專案主設定與各章節獨立文件，避免長篇小說超過單文件 1MB 上限
         const { chapters, ...projectMeta } = project;
         const projRef = doc(db, "users", currentUser.uid, "projects", project.id);
         await setDoc(projRef, { ...projectMeta, updatedAt: Date.now() }, { merge: true });
@@ -1514,7 +1532,6 @@
       try {
         const projSnap = await getDocs(collection(db, "users", currentUser.uid, "projects"));
         if (projSnap.empty) {
-          // 若雲端尚無資料，自動將本地端現有專案備份上去
           for (const proj of window.appState.projects) {
             await window.syncProjectToCloud(proj);
           }
@@ -1704,14 +1721,16 @@
         fontSize: 17,
         lineHeight: 1.95,
         showCapsule: "show",
-        model: "gemini-3.5-flash-lite",
+        model: "gemini-3.5-flash",
         pov: "first",
         genre: "西方奇幻宮廷（華麗克制、重心理潛台詞與禮儀細節）",
         dialogueRatio: "描寫與對白均衡",
         pace: "自然推進（穩健發展衝突與轉折）",
-        memoryDepth: 20
+        memoryDepth: 14
       }
     };
+
+    let activeAbortController = null;
 
     function initApp() {
       const savedData = localStorage.getItem("mozhu_novel_studio_v1");
@@ -1735,9 +1754,8 @@
         window.appState.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
       }
 
-      // 自動將已停用的舊版模型名稱遷移至最新版 3.5 系列
       if (!window.appState.prefs.model || window.appState.prefs.model === "gemini-2.5-flash") {
-        window.appState.prefs.model = "gemini-3.5-flash-lite";
+        window.appState.prefs.model = "gemini-3.5-flash";
       } else if (window.appState.prefs.model === "gemini-2.5-pro") {
         window.appState.prefs.model = "gemini-3.5-pro";
       }
@@ -1793,8 +1811,8 @@
       if ([...modelSel.options].some(o => o.value === p.model)) {
         modelSel.value = p.model;
       } else {
-        modelSel.value = "gemini-3.5-flash-lite";
-        p.model = "gemini-3.5-flash-lite";
+        modelSel.value = "gemini-3.5-flash";
+        p.model = "gemini-3.5-flash";
       }
 
       document.getElementById("fontSizeVal").textContent = p.fontSize;
@@ -1812,7 +1830,6 @@
       const stage = document.getElementById("novelStage");
       stage.className = `novel-stage mode-${p.layoutMode}`;
 
-      // 同步更新設定視窗內的按鈕選中狀態
       document.querySelectorAll("#themePills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.val === p.theme));
       document.querySelectorAll("#layoutModePills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.val === p.layoutMode));
       document.querySelectorAll("#capsulePills .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.val === p.showCapsule));
@@ -1944,7 +1961,6 @@
       document.getElementById("overviewProjectTitle").textContent = `《${proj.title}》章節目錄`;
       document.getElementById("overviewProjectTags").textContent = (proj.tags || []).map(t => `#${t}`).join("  ");
 
-      // 章節目錄渲染
       const chList = document.getElementById("chapterListContainer");
       chList.innerHTML = "";
       proj.chapters.forEach(ch => {
@@ -1966,7 +1982,6 @@
         chList.appendChild(div);
       });
 
-      // 時間線渲染
       const tlContainer = document.getElementById("timelineContainer");
       tlContainer.innerHTML = "";
       (proj.timeline || []).forEach((node, idx) => {
@@ -1985,7 +2000,6 @@
         tlContainer.appendChild(div);
       });
 
-      // 關係演變脈絡渲染
       const relContainer = document.getElementById("relationshipContainer");
       relContainer.innerHTML = "";
       (proj.relationships || []).forEach(rel => {
@@ -2190,7 +2204,6 @@
       document.getElementById("editOpeningScene").value = proj.openingScene || "";
       document.getElementById("editUserNotes").value = proj.userNotes || "";
 
-      // 渲染全角色人格卡
       const grid = document.getElementById("castGrid");
       grid.innerHTML = "";
       const roleMap = { mc: "主控（玩家）", main: "主要角色", sub: "群像配角" };
@@ -2217,7 +2230,6 @@
         grid.appendChild(card);
       });
 
-      // 渲染關鍵字書
       const loreList = document.getElementById("loreListContainer");
       loreList.innerHTML = "";
       if (!proj.lorebook || proj.lorebook.length === 0) {
@@ -2365,14 +2377,12 @@
       const branchSuffix = ch.branchName ? `（⑂ ${ch.branchName}）` : "";
       document.getElementById("activeChapterTitle").textContent = ch.title + branchSuffix;
 
-      // 渲染本章目標
       const goalCheck = document.getElementById("chapterGoalCheck");
       const goalText = document.getElementById("chapterGoalText");
       goalCheck.checked = !!ch.goalDone;
       goalText.textContent = ch.plotGoal || "點擊右側「編輯目標」設定本章寫作備忘...";
       goalText.className = ch.goalDone ? "plot-goal-done" : "";
 
-      // 渲染在場角色勾選器 & @點名選單
       const chipsWrap = document.getElementById("activeCastChips");
       const mentionSelect = document.getElementById("mentionSelect");
       chipsWrap.innerHTML = "";
@@ -2403,7 +2413,6 @@
         mentionSelect.appendChild(opt);
       });
 
-      // 渲染小說正文段落
       const stage = document.getElementById("novelStage");
       stage.innerHTML = "";
       const mcChar = proj.characters.find(c => c.roleType === "mc");
@@ -2416,7 +2425,7 @@
         block.id = `turn-block-${turn.id}`;
 
         const speakerDisplay = isMc ? mcName : (turn.speakerLabel || proj.title);
-        const formattedHtml = formatNovelParagraphs(turn.text, isMc);
+        const formattedHtml = formatNovelParagraphs(turn.text, isMc, !!turn.isStreaming);
 
         let capsuleHtml = "";
         if (!isMc && turn.scene && window.appState.prefs.showCapsule === "show") {
@@ -2430,17 +2439,14 @@
         }
 
         const isLastTurn = index === ch.turns.length - 1;
-        const rerollBtn = !isMc && isLastTurn
+        const rerollBtn = !isMc && isLastTurn && !turn.isStreaming
           ? `<button onclick="rerollLastTurn()" title="換個寫法重生成這一段">🔄 重寫</button>`
           : "";
-        const continueBtn = isMc && isLastTurn
+        const continueBtn = isMc && isLastTurn && !turn.isStreaming
           ? `<button class="btn-solid" onclick="rerollLastTurn()" title="讓在場角色接續回應這一段劇情">▸ 請角色回應</button>`
           : "";
 
-        block.innerHTML = `
-          <div class="turn-speaker-label">${escapeHtml(speakerDisplay)}</div>
-          <div class="turn-text" id="turn-text-${turn.id}">${formattedHtml}</div>
-          ${capsuleHtml}
+        const actionsHtml = turn.isStreaming ? "" : `
           <div class="turn-actions">
             ${continueBtn}
             <button onclick="startEditTurn('${turn.id}')">✏️ 修改內文</button>
@@ -2448,23 +2454,44 @@
             <button onclick="deleteTurn('${turn.id}')">🗑️ 刪除</button>
           </div>
         `;
+
+        block.innerHTML = `
+          <div class="turn-speaker-label">
+            <span>${escapeHtml(speakerDisplay)}</span>
+            ${turn.isStreaming ? `<span style="font-size:0.72rem; opacity:0.75;">● 即時書寫中</span>` : ""}
+          </div>
+          <div class="turn-text" id="turn-text-${turn.id}">${formattedHtml}</div>
+          <div id="turn-capsule-${turn.id}">${capsuleHtml}</div>
+          ${actionsHtml}
+        `;
         stage.appendChild(block);
       });
     }
 
+    // 局部高效更新串流中的單一回合 DOM（避免整個舞台閃爍）
+    function updateStreamingTurnDOM(turn, proj) {
+      const textEl = document.getElementById(`turn-text-${turn.id}`);
+      if (!textEl) {
+        renderWritingRoom();
+        return;
+      }
+      textEl.innerHTML = formatNovelParagraphs(turn.text, false, true);
+    }
+
     // 小說級雙色台詞與暗想格式化
-    function formatNovelParagraphs(rawText, isMc) {
+    function formatNovelParagraphs(rawText, isMc, showCursor = false) {
       const dlgClass = isMc ? "dlg-mc" : "dlg-npc";
-      return (rawText || "")
-        .split(/\n+/)
-        .filter(line => line.trim() !== "")
-        .map(line => {
+      const lines = (rawText || "").split(/\n+/).filter(line => line.trim() !== "");
+      if (lines.length === 0) {
+        return showCursor ? `<p><span class="streaming-cursor"></span></p>` : "";
+      }
+      return lines
+        .map((line, idx) => {
           let safe = escapeHtml(line);
-          // 標示「」與 "" 內的台詞顏色
           safe = safe.replace(/(「[^」]+」|『[^』]+』|"[^"]+")/g, `<span class="${dlgClass}">$1</span>`);
-          // 標示 *...* 內的暗想與微動作斜體
           safe = safe.replace(/\*([^*]+)\*/g, `<span class="inner-thought">*$1*</span>`);
-          return `<p>${safe}</p>`;
+          const cursorHtml = (showCursor && idx === lines.length - 1) ? `<span class="streaming-cursor"></span>` : "";
+          return `<p>${safe}${cursorHtml}</p>`;
         })
         .join("");
     }
@@ -2561,9 +2588,22 @@
       renderWritingRoom();
     }
 
+    function abortCurrentStream() {
+      if (activeAbortController) {
+        activeAbortController.abort();
+        activeAbortController = null;
+      }
+    }
+
     /* =========================================================
-       Gemini API 核心串接（防串角 Prompt 引擎 + 寬鬆安全過濾 + 自動降級容錯）
+       Gemini API 核心串接（SSE 即時串流引擎 + 尖峰自動備援）
        ========================================================= */
+    const MODEL_FALLBACK_CHAIN = [
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-pro"
+    ];
+
     function getGeminiApiKey() {
       const key = localStorage.getItem("mozhu_gemini_api_key") || document.getElementById("geminiApiKeyInput").value.trim();
       if (!key) {
@@ -2574,20 +2614,18 @@
       return key;
     }
 
-    function buildSystemPrompt(proj, ch, userActionText) {
+    function buildStreamingSystemPrompt(proj, ch, userActionText) {
       const prefs = window.appState.prefs;
       const mc = proj.characters.find(c => c.roleType === "mc");
       const presentNpcs = proj.characters.filter(c => c.roleType !== "mc" && (ch.activeCastIds || []).includes(c.id));
       const absentNpcs = proj.characters.filter(c => c.roleType !== "mc" && !(ch.activeCastIds || []).includes(c.id));
 
-      // 動態檢索觸發的關鍵字書
       const recentContextText = (ch.turns || []).slice(-6).map(t => t.text).join("\n") + "\n" + userActionText;
       const triggeredLore = (proj.lorebook || []).filter(entry => {
         const kws = entry.keywords.split(/[,，]/).map(k => k.trim()).filter(Boolean);
         return kws.some(kw => recentContextText.includes(kw));
       });
 
-      // 置頂星號核心事件
       const starredEvents = (proj.timeline || []).filter(t => t.starred).map(t => `- [${t.timeLabel}] ${t.text}`).join("\n");
 
       const povInstruction = prefs.pov === "first"
@@ -2626,24 +2664,46 @@
         prompt += `\n【觸發的關鍵字書設定】\n` + triggeredLore.map(l => `- (${l.keywords})：${l.content}`).join("\n") + "\n";
       }
 
-      prompt += `\n【敘事風格規範】\n`;
+      prompt += `\n【敘事與輸出格式規範（必須嚴格遵守）】\n`;
       prompt += `1. ${povInstruction}\n`;
       prompt += `2. 文體風格：${prefs.genre}。\n`;
       prompt += `3. 對話比重：${prefs.dialogueRatio}；劇情節奏：${prefs.pace}。\n`;
       prompt += `4. 若作者輸入中包含「@角色名」，請務必讓該指定角色主導本回合的反應與對話；若包含「!導演指令：」，請在幕後自然落實該劇情安排，不要在正文中復述指令字眼。\n`;
       prompt += `5. 所有角色的對話請務必使用「」括起來；內心獨白或微妙心理活動可用 *...* 標示。\n`;
-      prompt += `6. 嚴格輸出為合法 JSON 格式，包含以下欄位（不要輸出任何劇情摘要欄位）：\n`;
-      prompt += `   - "narration": 小說正文（約 300~550 字，分段自然，重眼神、動作與潛台詞）。\n`;
-      prompt += `   - "scene": 物件，包含 "time"（時間｜天氣｜季節）、"location"（當前地點）、"attire"（主要在場人物當前衣著）。\n`;
+      prompt += `6. 直接開始書寫小說正文（約 300~500 字，分段自然，重眼神、動作與潛台詞），不要輸出任何 JSON 大括號或 Markdown 標題。\n`;
+      prompt += `7. 在整段小說正文寫完後的最後一行，請單獨附上一行極簡環境場記標籤，格式嚴格為：\n`;
+      prompt += `   [[SCENE: 時間｜天氣｜季節 || 當前地點 || 主要在場人物當前衣著]]\n`;
+      prompt += `   （注意：場記標籤內絕不可包含任何劇情摘要或劇透文字。）\n`;
 
       return prompt;
     }
 
-    async function callGeminiAPI(systemPrompt, contents, useJson = true, overrideModel = null) {
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // 串流版 Gemini API 呼叫（SSE 逐字即時吐出）
+    async function streamGeminiStory(systemPrompt, contents, onChunkText, triedModels = []) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) return null;
 
-      const model = overrideModel || window.appState.prefs.model || "gemini-3.5-flash-lite";
+      const preferred = window.appState.prefs.model || "gemini-3.5-flash";
+      const candidates = [preferred, ...MODEL_FALLBACK_CHAIN.filter(m => m !== preferred)];
+      const model = candidates.find(m => !triedModels.includes(m));
+
+      if (!model) {
+        throw new Error("目前 Google AI 伺服器全線尖峰塞車中，請稍候 15 秒後再試一次。");
+      }
+
+      const loadingEl = document.getElementById("writingLoading");
+      if (loadingEl) {
+        loadingEl.textContent = triedModels.length > 0
+          ? `✒️ 偵測到伺服器尖峰，自動切換備援線路（${model}）即時書寫中...`
+          : `✒️ 正在即時推演劇情（${model}）...`;
+      }
+
+      activeAbortController = new AbortController();
+
       const body = {
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents,
@@ -2658,9 +2718,96 @@
         }
       };
 
-      if (useJson) {
-        body.generationConfig.responseMimeType = "application/json";
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: activeAbortController.signal
+        }
+      );
+
+      if (!res.ok) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          msg = errJson.error?.message || msg;
+        } catch (_) {}
+
+        const isTransientOrUnavailable =
+          res.status === 503 ||
+          res.status === 429 ||
+          msg.includes("high demand") ||
+          msg.includes("overloaded") ||
+          msg.includes("temporarily") ||
+          msg.includes("no longer available") ||
+          msg.includes("not found") ||
+          msg.includes("not supported");
+
+        if (isTransientOrUnavailable) {
+          await sleep(700);
+          return await streamGeminiStory(systemPrompt, contents, onChunkText, [...triedModels, model]);
+        }
+        throw new Error(msg);
       }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let sseBuffer = "";
+      let accumulatedText = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        sseBuffer += decoder.decode(value, { stream: true });
+        const events = sseBuffer.split(/\r?\n\r?\n/);
+        sseBuffer = events.pop() || "";
+
+        for (const evt of events) {
+          const lines = evt.split(/\r?\n/);
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === "[DONE]") continue;
+            try {
+              const chunkObj = JSON.parse(jsonStr);
+              const piece = chunkObj.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              if (piece) {
+                accumulatedText += piece;
+                onChunkText(accumulatedText);
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      return accumulatedText;
+    }
+
+    // 非串流輔助呼叫（用於靈感推薦與百字摘要）
+    async function callGeminiSimple(systemPrompt, contents, useJson = false, triedModels = []) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return null;
+
+      const preferred = window.appState.prefs.model || "gemini-3.5-flash";
+      const candidates = [preferred, ...MODEL_FALLBACK_CHAIN.filter(m => m !== preferred)];
+      const model = candidates.find(m => !triedModels.includes(m));
+      if (!model) throw new Error("目前伺服器尖峰塞車，請稍後再試。");
+
+      const body = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        safetySettings: [
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+        ],
+        generationConfig: { temperature: 0.85 }
+      };
+      if (useJson) body.generationConfig.responseMimeType = "application/json";
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -2673,17 +2820,38 @@
 
       const data = await res.json();
       if (data.error) {
-        // 若所選模型不可用，自動容錯切換至官方最新推薦的 gemini-3.5-flash-lite 重試一次
         const msg = data.error.message || "";
-        if (model !== "gemini-3.5-flash-lite" && (msg.includes("no longer available") || msg.includes("not found") || msg.includes("not supported"))) {
-          window.appState.prefs.model = "gemini-3.5-flash-lite";
-          applyVisualPrefs();
-          saveLocalState(false);
-          return await callGeminiAPI(systemPrompt, contents, useJson, "gemini-3.5-flash-lite");
+        if (res.status === 503 || res.status === 429 || msg.includes("high demand") || msg.includes("no longer available")) {
+          await sleep(700);
+          return await callGeminiSimple(systemPrompt, contents, useJson, [...triedModels, model]);
         }
         throw new Error(msg);
       }
       return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+
+    // 解析正文與結尾的 [[SCENE: ...]] 場記標籤
+    function parseStreamedStoryAndScene(rawFullText) {
+      // 串流進行中時，隱藏尚未閉合的 [[SCENE... 尾巴，避免閃現標籤語法
+      const partialIdx = rawFullText.indexOf("[[SCENE");
+      if (partialIdx !== -1) {
+        const beforeTag = rawFullText.slice(0, partialIdx).trim();
+        const tagPart = rawFullText.slice(partialIdx);
+        const closedMatch = tagPart.match(/^\[\[SCENE:\s*(.+?)\s*\]\]/);
+        if (closedMatch) {
+          const parts = closedMatch[1].split("||").map(s => s.trim());
+          return {
+            narration: beforeTag,
+            scene: {
+              time: parts[0] || "",
+              location: parts[1] || "",
+              attire: parts[2] || ""
+            }
+          };
+        }
+        return { narration: beforeTag, scene: null };
+      }
+      return { narration: rawFullText.trim(), scene: null };
     }
 
     async function submitTurn() {
@@ -2711,39 +2879,76 @@
 
     async function generateNextNpcTurn(proj, ch, latestActionText) {
       const loading = document.getElementById("writingLoading");
+      const stopBtn = document.getElementById("stopStreamBtn");
+      const submitBtn = document.getElementById("submitTurnBtn");
+
+      loading.textContent = "✒️ 正在連線推演劇情...";
       loading.style.display = "block";
+      stopBtn.style.display = "inline-flex";
+      submitBtn.disabled = true;
+
+      // 先建立一個空的 NPC 回合卡片，讓文字即時逐字流入
+      const npcTurn = {
+        id: "turn_" + (Date.now() + 1),
+        speakerType: "npc",
+        speakerLabel: proj.title,
+        text: "",
+        scene: null,
+        isStreaming: true
+      };
+
+      const depth = window.appState.prefs.memoryDepth || 14;
+      const recentTurns = ch.turns.slice(-depth);
+      const contents = recentTurns.map(t => ({
+        role: t.speakerType === "mc" ? "user" : "model",
+        parts: [{ text: t.text }]
+      }));
+
+      ch.turns.push(npcTurn);
+      renderWritingRoom();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
 
       try {
-        const depth = window.appState.prefs.memoryDepth || 20;
-        const recentTurns = ch.turns.slice(-depth);
-        const contents = recentTurns.map(t => ({
-          role: t.speakerType === "mc" ? "user" : "model",
-          parts: [{ text: t.text }]
-        }));
+        const systemPrompt = buildStreamingSystemPrompt(proj, ch, latestActionText);
+        const fullRaw = await streamGeminiStory(systemPrompt, contents, (partialRaw) => {
+          const parsed = parseStreamedStoryAndScene(partialRaw);
+          npcTurn.text = parsed.narration;
+          npcTurn.scene = parsed.scene;
+          updateStreamingTurnDOM(npcTurn, proj);
 
-        const systemPrompt = buildSystemPrompt(proj, ch, latestActionText);
-        const raw = await callGeminiAPI(systemPrompt, contents, true);
-        if (!raw) {
-          loading.style.display = "none";
-          return;
-        }
-
-        const parsed = JSON.parse(raw);
-        ch.turns.push({
-          id: "turn_" + Date.now(),
-          speakerType: "npc",
-          speakerLabel: proj.title,
-          text: parsed.narration || raw,
-          scene: parsed.scene || null
+          // 若使用者原本在畫面底部附近，自動平滑跟隨新生成的文字
+          const distFromBottom = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
+          if (distFromBottom < 220) {
+            window.scrollTo({ top: document.body.scrollHeight });
+          }
         });
 
+        if (fullRaw) {
+          const finalParsed = parseStreamedStoryAndScene(fullRaw);
+          npcTurn.text = finalParsed.narration || fullRaw.trim();
+          npcTurn.scene = finalParsed.scene;
+        } else if (!npcTurn.text) {
+          ch.turns = ch.turns.filter(t => t.id !== npcTurn.id);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          if (!npcTurn.text.trim()) {
+            ch.turns = ch.turns.filter(t => t.id !== npcTurn.id);
+          }
+        } else {
+          if (!npcTurn.text.trim()) {
+            ch.turns = ch.turns.filter(t => t.id !== npcTurn.id);
+          }
+          alert("生成失敗：" + err.message);
+        }
+      } finally {
+        npcTurn.isStreaming = false;
+        activeAbortController = null;
+        loading.style.display = "none";
+        stopBtn.style.display = "none";
+        submitBtn.disabled = false;
         saveLocalState(true);
         renderWritingRoom();
-        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-      } catch (err) {
-        alert("生成失敗：" + err.message);
-      } finally {
-        loading.style.display = "none";
       }
     }
 
@@ -2773,7 +2978,7 @@
         const mc = proj.characters.find(c => c.roleType === "mc");
         const recent = ch.turns.slice(-4).map(t => t.text).join("\n\n");
         const sys = `你是小說創作靈感助手。請根據主控設定（${mc ? mc.name + "：" + mc.personality : "女主角"}）與目前劇情，提供 3 個不同策略方向（例如：冷靜試探、優雅破局、暗自盤算）的主控下一步行動與台詞。請直接輸出 JSON 陣列 ["選項1", "選項2", "選項3"]，台詞請用「」標示，動作或暗想可用 *...* 標示。`;
-        const raw = await callGeminiAPI(sys, [{ role: "user", parts: [{ text: `【近期劇情】\n${recent}` }] }], true);
+        const raw = await callGeminiSimple(sys, [{ role: "user", parts: [{ text: `【近期劇情】\n${recent}` }] }], true);
         const arr = JSON.parse(raw);
 
         list.innerHTML = "";
@@ -2803,7 +3008,7 @@
       const fullText = ch.turns.map(t => t.text).join("\n\n");
       try {
         const sys = "你是一位專業小說編輯。請將以下章節正文濃縮為 80～100 字以內的繁體中文「章節前情提要」，文字要精煉有小說感，不要條列，直接輸出一段話。";
-        const summary = await callGeminiAPI(sys, [{ role: "user", parts: [{ text: fullText.slice(0, 12000) }] }], false);
+        const summary = await callGeminiSimple(sys, [{ role: "user", parts: [{ text: fullText.slice(0, 12000) }] }], false);
         if (summary) {
           ch.summary = summary.trim();
           saveLocalState(true);
