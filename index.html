@@ -22,19 +22,7 @@
       font-display: swap;
     }
 
-    /* 王漢宗顏楷體繁：優先調用本地王漢宗顏楷體，並以正統楷書字型 cwTeXKai / 標楷體 作為網路備援（不再誤連芫荽體） */
-    @font-face {
-      font-family: 'WangHanZongYanKai';
-      src: local('王漢宗顏楷體繁'), local('WangHanZongYanKaiTiFan'), local('HanWangYanKai'), local('標楷體'), local('BiauKai'), local('DFKai-SB');
-      font-display: swap;
-    }
-
-    /* 翩翩體繁：優先調用蘋果翩翩體/手札體，若系統未下載可選字型則降級至圓潤手寫風格 cwTeXYen，與原生黑體明顯區隔 */
-    @font-face {
-      font-family: 'HanziPenFallback';
-      src: local('HanziPen TC'), local('翩翩體-繁'), local('HanziPen SC'), local('Hannotate TC'), local('手札體-繁');
-      font-display: swap;
-    }
+    /* 翩翩體與王漢宗顏楷體直接透過 font-family 調用 macOS 系統字型與 PostScript 名稱，避開瀏覽器對 @font-face local() 的限制 */
   </style>
 
   <style>
@@ -1407,9 +1395,9 @@
         <div class="option-pills" id="fontPills">
           <button class="pill-btn active" data-font='-apple-system, BlinkMacSystemFont, "PingFang TC", "SF Pro Text", sans-serif' onclick="setReaderFont(this)">系統字體（Apple 原生）</button>
           <button class="pill-btn" data-font='"Iansui", "芫荽", cursive' onclick="setReaderFont(this)">芫荽體</button>
-          <button class="pill-btn" data-font='"HanziPenFallback", "HanziPen TC", "翩翩體-繁", "cwTeXYen", "Yuanti TC", cursive' onclick="setReaderFont(this)">翩翩體</button>
+          <button class="pill-btn" data-font='"HanziPen TC", "HanziPenTC-W3", "HanziPenTC-W5", "翩翩體-繁", "cwTeXYen", cursive' onclick="setReaderFont(this)">翩翩體</button>
           <button class="pill-btn" data-font='"GenshinFont", "HYWenHei-85W", "Noto Sans TC", sans-serif' onclick="setReaderFont(this)">原神字體（漢儀文黑）</button>
-          <button class="pill-btn" data-font='"WangHanZongYanKai", "cwTeXKai", "BiauKai", "標楷體", "DFKai-SB", serif' onclick="setReaderFont(this)">王漢宗顏楷體</button>
+          <button class="pill-btn" data-font='"王漢宗顏楷體繁", "WangHanZongYanKaiTiFan", "HanWangYanKai", "cwTeXKai", "BiauKai", "標楷體", serif' onclick="setReaderFont(this)">王漢宗顏楷體</button>
           <button class="pill-btn" data-font='"HarmonyOS Sans TC", "HarmonyOS Sans", "Noto Sans TC", sans-serif' onclick="setReaderFont(this)">鴻蒙黑體</button>
         </div>
       </div>
@@ -1962,9 +1950,12 @@
         window.appState.prefs.model = "gemini-3.5-pro";
       }
 
-      // 遷移舊版字體字串，確保王漢宗顏楷體與翩翩體對應新版定義
-      if (window.appState.prefs.fontFamily && window.appState.prefs.fontFamily.includes("HanziPen TC") && !window.appState.prefs.fontFamily.includes("HanziPenFallback")) {
-        window.appState.prefs.fontFamily = '"HanziPenFallback", "HanziPen TC", "翩翩體-繁", "cwTeXYen", "Yuanti TC", cursive';
+      // 遷移舊版字體字串，確保直接套用 "HanziPen TC" 與王漢宗顏楷體繁
+      if (window.appState.prefs.fontFamily && (window.appState.prefs.fontFamily.includes("HanziPen") || window.appState.prefs.fontFamily.includes("翩翩"))) {
+        window.appState.prefs.fontFamily = '"HanziPen TC", "HanziPenTC-W3", "HanziPenTC-W5", "翩翩體-繁", "cwTeXYen", cursive';
+      }
+      if (window.appState.prefs.fontFamily && window.appState.prefs.fontFamily.includes("WangHanZongYanKai")) {
+        window.appState.prefs.fontFamily = '"王漢宗顏楷體繁", "WangHanZongYanKaiTiFan", "HanWangYanKai", "cwTeXKai", "BiauKai", "標楷體", serif';
       }
 
       const savedKey = localStorage.getItem("mozhu_gemini_api_key");
