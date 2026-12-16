@@ -245,7 +245,7 @@
       display: flex;
       flex-direction: column;
       max-width: 920px;
-      padding: 16px 20px 24px;
+      padding: 6px 20px 24px;
     }
 
     /* =========================================================
@@ -636,14 +636,19 @@
        視圖三：沉浸寫作室（小說級閱讀排版與寫作工具列）
        ========================================================= */
     .writing-header {
+      position: sticky;
+      top: var(--topbar-height, 56px);
+      z-index: 36;
+      background-color: var(--bg-main);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 12px;
+      padding: 10px 0 12px;
       border-bottom: 1px solid var(--border-color);
       margin-bottom: 14px;
       flex-wrap: wrap;
       gap: 10px;
+      backdrop-filter: blur(8px);
     }
 
     .chapter-nav-group {
@@ -695,12 +700,14 @@
       color: var(--text-muted);
     }
 
-    /* 快速上下跳轉懸浮按鈕（回到最初訊息 / 前往最新消息） */
+    /* =========================================================
+       右側快速上下跳轉懸浮按鈕（回到最初訊息 / 前往最新消息）
+       ========================================================= */
     .scroll-jump-dock {
       position: fixed;
       right: 18px;
       bottom: 215px;
-      z-index: 35;
+      z-index: 37;
       display: none;
       flex-direction: column;
       gap: 8px;
@@ -708,6 +715,10 @@
 
     .scroll-jump-dock.visible {
       display: flex;
+    }
+
+    .scroll-jump-dock.composer-collapsed {
+      bottom: 28px;
     }
 
     .scroll-jump-btn {
@@ -725,6 +736,7 @@
     .scroll-jump-btn:hover {
       background: var(--accent-primary);
       color: var(--accent-primary-fg);
+      border-color: var(--accent-primary);
     }
 
     @media (max-width: 640px) {
@@ -732,9 +744,90 @@
         right: 10px;
         bottom: 230px;
       }
+      .scroll-jump-dock.composer-collapsed {
+        bottom: 24px;
+      }
       .scroll-jump-btn {
         padding: 6px 9px;
         font-size: 0.74rem;
+      }
+    }
+
+    /* =========================================================
+       左下角「✎ 撰寫」懸浮膠囊（收合撰寫區時顯示）
+       ========================================================= */
+    .reading-floating-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 18px;
+      z-index: 36;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 0 20px;
+    }
+
+    .reading-floating-bar.visible {
+      display: flex;
+    }
+
+    .reading-floating-inner {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .whif-write-pill {
+      pointer-events: auto;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 16px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(10px);
+      text-align: left;
+      max-width: 240px;
+    }
+
+    .whif-write-pill:hover {
+      border-color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .whif-write-pill-top {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-main);
+    }
+
+    .whif-write-pill-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 205px;
+    }
+
+    @media (max-width: 680px) {
+      .whif-write-pill {
+        padding: 7px 12px;
+        max-width: 185px;
+      }
+      .whif-write-pill-sub {
+        max-width: 155px;
       }
     }
 
@@ -747,7 +840,7 @@
       display: flex;
       flex-direction: column;
       gap: 22px;
-      padding-bottom: 24px;
+      padding-bottom: 96px;
     }
 
     /* 小說型排版（無氣泡純文本） */
@@ -879,15 +972,20 @@
     }
 
     /* =========================================================
-       底部創作控制台（支援一鍵全螢幕書寫放大模式）
+       底部創作控制台（Whif 極簡無框風格＋可收合＋全螢幕放大）
        ========================================================= */
     .composer-dock {
       position: sticky;
       bottom: 0;
       background: var(--bg-main);
-      border-top: 1px solid var(--border-strong);
-      padding-top: 12px;
-      z-index: 30;
+      border-top: 1px solid var(--border-color);
+      padding: 12px 0 14px;
+      z-index: 35;
+      transition: all 0.2s ease;
+    }
+
+    .composer-dock.collapsed {
+      display: none;
     }
 
     /* 全螢幕專注書寫模式 */
@@ -909,13 +1007,13 @@
       max-width: 900px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px 20px;
+      padding: 18px 22px;
     }
 
     .composer-dock.fullscreen-mode .composer-textarea {
       flex: 1;
       max-height: none;
-      min-height: 200px;
+      min-height: 220px;
       font-size: calc(var(--reader-size) + 1px);
       line-height: 1.95;
     }
@@ -930,12 +1028,20 @@
     }
 
     .active-cast-bar {
-      display: flex;
+      display: none;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
       font-size: 0.8rem;
+    }
+
+    .active-cast-bar.open {
+      display: flex;
     }
 
     .active-cast-label {
@@ -950,7 +1056,7 @@
       font-size: 0.78rem;
       border: 1px solid var(--border-color);
       color: var(--text-muted);
-      background: var(--bg-surface);
+      background: var(--bg-main);
       user-select: none;
     }
 
@@ -987,22 +1093,21 @@
 
     .composer-box {
       background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px 10px;
       box-shadow: var(--shadow-sm);
     }
 
-    /* 取消右下角自由拉開（resize: none），改為固定舒適高度＋全螢幕按鈕 */
     .composer-textarea {
       width: 100%;
       border: none;
       resize: none;
-      height: 76px;
+      height: 82px;
       font-family: var(--font-reader);
-      font-size: 0.98rem;
-      line-height: 1.7;
-      margin-bottom: 8px;
+      font-size: 1rem;
+      line-height: 1.75;
+      margin-bottom: 6px;
     }
 
     .composer-toolbar {
@@ -1011,8 +1116,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      border-top: 1px solid var(--border-color);
-      padding-top: 8px;
+      padding-top: 6px;
     }
 
     .tool-group {
@@ -1022,11 +1126,64 @@
       align-items: center;
     }
 
+    .circle-icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .circle-icon-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .circle-send-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border: 1px solid var(--accent-primary);
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .circle-send-btn:hover {
+      opacity: 0.88;
+      transform: scale(1.03);
+    }
+
+    .ghost-tool-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-radius: 6px;
+    }
+
+    .ghost-tool-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+    }
+
     .loading-bar {
       display: none;
       font-size: 0.82rem;
       color: var(--text-muted);
-      padding: 6px 0;
+      padding: 6px 4px;
       font-style: italic;
     }
 
@@ -1316,10 +1473,10 @@
     <!-- 小說正文閱讀舞台 -->
     <div id="novelStage" class="novel-stage mode-novel"></div>
 
-    <!-- 底部創作控制台 -->
+    <!-- 底部創作控制台（可收合、可全螢幕） -->
     <div class="composer-dock" id="composerDock">
-      <!-- 防串角：當前在場角色勾選器 -->
-      <div class="active-cast-bar">
+      <!-- 防串角：當前在場角色勾選器（點擊工具列「＋ 在場」展開） -->
+      <div class="active-cast-bar" id="activeCastBar">
         <span class="active-cast-label">當前在場：</span>
         <div id="activeCastChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
       </div>
@@ -1336,30 +1493,42 @@
       <div class="loading-bar" id="writingLoading">✒️ 正在連線推演劇情...</div>
 
       <div class="composer-box">
-        <textarea id="composerInput" class="composer-textarea" placeholder="寫下主控的行動、神態與台詞...（按 Cmd/Ctrl + Enter 送出）" onkeydown="handleComposerKeydown(event)"></textarea>
+        <textarea id="composerInput" class="composer-textarea" placeholder="請寫下接下來的故事...（按 Cmd/Ctrl + Enter 送出）" onkeydown="handleComposerKeydown(event)"></textarea>
 
         <div class="composer-toolbar">
           <div class="tool-group">
-            <button class="btn-sm" onclick="insertWrapper('「', '」')" title="插入台詞引號（自動標示青藍色）">「」臺詞</button>
-            <button class="btn-sm" onclick="insertWrapper('*', '*')" title="插入內心暗想或微動作">＊暗想</button>
-            <button class="btn-sm" onclick="requestInspiration()" title="卡文時請 AI 提供 3 個行動靈感">✦ 推薦</button>
-            <select id="mentionSelect" class="btn-sm" onchange="insertMention(this)" title="指定某位角色主導下一段回應">
-              <option value="">@ 點名發言...</option>
+            <button class="circle-icon-btn" id="toggleCastBarBtn" onclick="toggleCastBar()" title="設定當前在場角色（防串角）">＋</button>
+            <button class="circle-icon-btn" onclick="collapseComposer()" title="收合撰寫區，進入純淨閱讀模式">⌄</button>
+            <button class="ghost-tool-btn" onclick="insertWrapper('「', '」')" title="插入台詞引號（自動標示青藍色）">「」臺詞</button>
+            <button class="ghost-tool-btn" onclick="insertWrapper('*', '*')" title="插入內心暗想或微動作">＊暗想</button>
+            <button class="ghost-tool-btn" onclick="requestInspiration()" title="卡文時請 AI 提供 3 個行動靈感">✦ 推薦</button>
+            <select id="mentionSelect" class="btn-sm" style="border:none; color:var(--text-muted);" onchange="insertMention(this)" title="指定某位角色主導下一段回應">
+              <option value="">@ 點名</option>
             </select>
-            <button class="btn-sm" onclick="insertDirectorPrefix()" title="下達幕後劇情走向指令">! 指令</button>
+            <button class="ghost-tool-btn" onclick="insertDirectorPrefix()" title="下達幕後劇情走向指令">! 指令</button>
           </div>
 
           <div class="tool-group">
-            <button class="btn-sm" id="toggleFullscreenComposerBtn" onclick="toggleComposerFullscreen()" title="將書寫版面放大為全螢幕專注模式">⛶ 全螢幕書寫</button>
-            <button class="btn-sm" id="stopStreamBtn" style="display:none; color:#c83e4d; border-color:#c83e4d;" onclick="abortCurrentStream()">⏹ 停止生成</button>
-            <button class="btn-solid" id="submitTurnBtn" onclick="submitTurn()">推進劇情 ▸</button>
+            <button class="ghost-tool-btn" id="toggleFullscreenComposerBtn" onclick="toggleComposerFullscreen()" title="放大為全螢幕書寫版面">⛶</button>
+            <button class="btn-sm" id="stopStreamBtn" style="display:none; color:#c83e4d; border-color:#c83e4d;" onclick="abortCurrentStream()">⏹ 停止</button>
+            <button class="circle-send-btn" id="submitTurnBtn" onclick="submitTurn()" title="推進劇情（送出）">▸▸</button>
           </div>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- 快速跳轉懸浮按鈕（回到最初訊息 / 前往最新消息） -->
+  <!-- 左下角「✎ 撰寫」懸浮膠囊（收合撰寫區時顯示） -->
+  <div class="reading-floating-bar" id="readingFloatingBar">
+    <div class="reading-floating-inner">
+      <button class="whif-write-pill" onclick="expandComposer()" title="展開撰寫區繼續寫作">
+        <span class="whif-write-pill-top">✎ 撰寫</span>
+        <span class="whif-write-pill-sub" id="floatingStoryLabel">繼續書寫故事 ›</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 右側快速跳轉懸浮按鈕（回到最初訊息 / 前往最新消息） -->
   <div class="scroll-jump-dock" id="scrollJumpDock">
     <button class="scroll-jump-btn" onclick="scrollToFirstTurn()" title="捲動至本章第一則訊息">⤒ 回到最初訊息</button>
     <button class="scroll-jump-btn" onclick="scrollToLatestTurn()" title="捲動至本章最新訊息">⤓ 前往最新消息</button>
@@ -1922,6 +2091,8 @@
 
     let activeAbortController = null;
     let isComposerFullscreen = false;
+    let isComposerCollapsed = false;
+    let isCastBarOpen = false;
 
     function initApp() {
       const savedData = localStorage.getItem("mozhu_novel_studio_v1");
@@ -1990,6 +2161,59 @@
     /* =========================================================
        視圖、主題與快速跳轉控制
        ========================================================= */
+    function updateFloatingBarVisibility(isWritingView) {
+      const floatBar = document.getElementById("readingFloatingBar");
+      const jumpDock = document.getElementById("scrollJumpDock");
+      const dock = document.getElementById("composerDock");
+      if (!isWritingView) {
+        floatBar.classList.remove("visible");
+        jumpDock.classList.remove("visible");
+        return;
+      }
+      jumpDock.classList.add("visible");
+      if (isComposerCollapsed) {
+        dock.classList.add("collapsed");
+        floatBar.classList.add("visible");
+        jumpDock.classList.add("composer-collapsed");
+      } else {
+        dock.classList.remove("collapsed");
+        floatBar.classList.remove("visible");
+        jumpDock.classList.remove("composer-collapsed");
+      }
+    }
+
+    function syncStickyHeaderOffset() {
+      const topbar = document.querySelector(".topbar");
+      if (topbar) {
+        document.documentElement.style.setProperty("--topbar-height", topbar.offsetHeight + "px");
+      }
+    }
+    window.addEventListener("resize", syncStickyHeaderOffset);
+
+    function collapseComposer() {
+      if (isComposerFullscreen) toggleComposerFullscreen();
+      isComposerCollapsed = true;
+      updateFloatingBarVisibility(true);
+    }
+
+    function expandComposer() {
+      isComposerCollapsed = false;
+      updateFloatingBarVisibility(true);
+      const ta = document.getElementById("composerInput");
+      ta.focus();
+      setTimeout(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+      }, 60);
+    }
+
+    function toggleCastBar() {
+      isCastBarOpen = !isCastBarOpen;
+      document.getElementById("activeCastBar").classList.toggle("open", isCastBarOpen);
+      const btn = document.getElementById("toggleCastBarBtn");
+      btn.style.background = isCastBarOpen ? "var(--accent-primary)" : "";
+      btn.style.color = isCastBarOpen ? "var(--accent-primary-fg)" : "";
+    }
+
     function switchView(viewName) {
       document.querySelectorAll(".view-container").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
@@ -1997,12 +2221,12 @@
       document.getElementById(`view-${viewName}`).classList.add("active");
       document.querySelector(`.nav-tab[data-view="${viewName}"]`).classList.add("active");
 
-      const jumpDock = document.getElementById("scrollJumpDock");
       if (viewName === "writing") {
-        jumpDock.classList.add("visible");
+        syncStickyHeaderOffset();
         renderWritingRoom();
+        updateFloatingBarVisibility(true);
       } else {
-        jumpDock.classList.remove("visible");
+        updateFloatingBarVisibility(false);
         if (isComposerFullscreen) toggleComposerFullscreen();
       }
 
@@ -2023,7 +2247,8 @@
       const btn = document.getElementById("toggleFullscreenComposerBtn");
       isComposerFullscreen = !isComposerFullscreen;
       dock.classList.toggle("fullscreen-mode", isComposerFullscreen);
-      btn.textContent = isComposerFullscreen ? "🗗 退出全螢幕" : "⛶ 全螢幕書寫";
+      btn.textContent = isComposerFullscreen ? "🗗" : "⛶";
+      btn.title = isComposerFullscreen ? "退出全螢幕書寫" : "放大為全螢幕書寫版面";
       document.getElementById("composerInput").focus();
     }
 
@@ -2864,6 +3089,12 @@
       const ch = getActiveChapter();
       if (!proj || !ch) return;
 
+      // 更新收合狀態下左下角「✎ 撰寫」按鈕的劇本與章節提示
+      const floatLabel = document.getElementById("floatingStoryLabel");
+      if (floatLabel) {
+        floatLabel.textContent = `${proj.title} ›`;
+      }
+
       // 渲染章節快速切換下拉選單 & 上一章/下一章按鈕狀態
       const chSwitcher = document.getElementById("writingChapterSwitcher");
       chSwitcher.innerHTML = "";
@@ -2890,7 +3121,7 @@
       const chipsWrap = document.getElementById("activeCastChips");
       const mentionSelect = document.getElementById("mentionSelect");
       chipsWrap.innerHTML = "";
-      mentionSelect.innerHTML = `<option value="">@ 點名發言...</option>`;
+      mentionSelect.innerHTML = `<option value="">@ 點名</option>`;
 
       const npcs = proj.characters.filter(c => c.roleType !== "mc");
       if (!ch.activeCastIds) ch.activeCastIds = [];
@@ -2917,6 +3148,12 @@
         opt.textContent = `@ ${npc.name}`;
         mentionSelect.appendChild(opt);
       });
+
+      const castBtn = document.getElementById("toggleCastBarBtn");
+      if (castBtn) {
+        const count = (ch.activeCastIds || []).length;
+        castBtn.title = `設定當前在場角色（目前已勾選 ${count} 位）`;
+      }
 
       // 渲染小說正文段落
       const stage = document.getElementById("novelStage");
@@ -3683,8 +3920,13 @@
         .replace(/"/g, "&quot;");
     }
 
-    // 啟動應用程式
+    // 啟動應用程式並同步固定標題列高度
     initApp();
+    syncStickyHeaderOffset();
+    const topbarEl = document.querySelector('.topbar');
+    if (topbarEl && window.ResizeObserver) {
+      new ResizeObserver(syncStickyHeaderOffset).observe(topbarEl);
+    }
   </script>
 </body>
 </html>
