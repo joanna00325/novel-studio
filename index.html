@@ -1256,6 +1256,970 @@
       color: var(--text-muted);
       line-height: 1.5;
     }
+
+    /* =========================================================
+       新增：雙軌入口彈窗、3步驟建立精靈、左右雙欄角色工作台、分級筆記
+       ========================================================= */
+    .entry-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 10px 0 18px;
+    }
+
+    @media (max-width: 560px) {
+      .entry-choice-grid { grid-template-columns: 1fr; }
+    }
+
+    .entry-choice-card {
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px 16px;
+      background: var(--bg-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .entry-choice-card:hover {
+      border-color: var(--text-main);
+      transform: translateY(-2px);
+      background: var(--bg-surface);
+    }
+
+    .entry-choice-card.selected {
+      border-color: var(--accent-primary);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .entry-choice-icon {
+      font-size: 2rem;
+      margin-bottom: 2px;
+    }
+
+    .entry-choice-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .entry-choice-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 全版面 3 步驟精靈 Overlay */
+    .wizard-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: var(--bg-main);
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wizard-overlay.open {
+      display: flex;
+    }
+
+    .wizard-topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wizard-steps {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-elevated);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .wizard-step-tab {
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .wizard-step-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wizard-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px 100px;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .wizard-step-panel {
+      display: none;
+    }
+
+    .wizard-step-panel.active {
+      display: block;
+    }
+
+    .wizard-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 手風琴摺疊分類標籤 */
+    .accordion-group {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      width: 100%;
+      border: none;
+      border-radius: 0;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      background: var(--bg-surface);
+      text-align: left;
+    }
+
+    .accordion-header:hover {
+      background: var(--bg-elevated);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-main);
+    }
+
+    .accordion-group.open .accordion-body {
+      display: block;
+    }
+
+    .tag-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .selectable-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .selectable-tag.selected {
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      border-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .selectable-tag .tag-mini-op {
+      opacity: 0.55;
+      font-size: 0.72rem;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+
+    .selectable-tag .tag-mini-op:hover {
+      opacity: 1;
+    }
+
+    .pref-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* 左右雙欄角色工作台 */
+    .char-workbench {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .char-workbench { grid-template-columns: 1fr; }
+    }
+
+    .name-gen-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .name-gen-row input {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .special-field-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .special-field-row { grid-template-columns: 1fr; }
+    }
+
+    .mini-char-card {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-surface);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .mini-char-card:hover {
+      border-color: var(--text-main);
+    }
+
+    .mini-char-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mini-char-details {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .mini-char-card.expanded .mini-char-details {
+      display: block;
+    }
+
+    .mini-char-details strong {
+      color: var(--text-main);
+    }
+
+    /* 分級筆記樣式 */
+    .note-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .note-cat-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .note-card-disabled {
+      opacity: 0.6;
+    }
+
+    .auto-kw-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .auto-kw-pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+
+    .char-modal-wide {
+      max-width: 780px !important;
+    }
+
+    .no-ai-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       Notion 風格彩色圓點分類標籤與管理視窗
+       ========================================================= */
+    .notion-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.4;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .notion-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 8 種 Notion 配色（淺色與深色模式皆清晰舒適） */
+    .nc-gray   { background: rgba(155,154,151,0.20); color: #555; }
+    .nc-gray .notion-dot { background: #9B9A97; }
+    [data-theme="dark"] .nc-gray { background: rgba(155,154,151,0.24); color: #E2E2E0; }
+
+    .nc-purple { background: rgba(154,109,215,0.18); color: #6940A5; }
+    .nc-purple .notion-dot { background: #A774E8; }
+    [data-theme="dark"] .nc-purple { background: rgba(154,109,215,0.28); color: #E6D6FC; }
+
+    .nc-amber  { background: rgba(203,145,47,0.20); color: #8A5D0B; }
+    .nc-amber .notion-dot { background: #DFAB01; }
+    [data-theme="dark"] .nc-amber { background: rgba(203,145,47,0.28); color: #F9E5A0; }
+
+    .nc-red    { background: rgba(224,62,62,0.16); color: #9F2F2D; }
+    .nc-red .notion-dot { background: #EB5757; }
+    [data-theme="dark"] .nc-red { background: rgba(224,62,62,0.28); color: #FFD0CE; }
+
+    .nc-blue   { background: rgba(51,126,169,0.18); color: #1F5E85; }
+    .nc-blue .notion-dot { background: #4DA3E0; }
+    [data-theme="dark"] .nc-blue { background: rgba(51,126,169,0.28); color: #C6E6FB; }
+
+    .nc-green  { background: rgba(68,131,97,0.18); color: #276749; }
+    .nc-green .notion-dot { background: #4DAB7B; }
+    [data-theme="dark"] .nc-green { background: rgba(68,131,97,0.28); color: #C7EBD6; }
+
+    .nc-pink   { background: rgba(193,76,138,0.16); color: #8B2F60; }
+    .nc-pink .notion-dot { background: #E255A1; }
+    [data-theme="dark"] .nc-pink { background: rgba(193,76,138,0.28); color: #FAD1E7; }
+
+    .nc-brown  { background: rgba(159,107,83,0.18); color: #6B4433; }
+    .nc-brown .notion-dot { background: #BA856F; }
+    [data-theme="dark"] .nc-brown { background: rgba(159,107,83,0.28); color: #EEDAD1; }
+
+    /* 分類管理彈窗清單 */
+    .cat-manager-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .cat-manager-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .cat-manager-row input[type="text"] {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .cat-manager-row input[type="text"]:focus {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    .color-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .color-swatch-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-swatch-btn.active {
+      border-color: var(--text-main);
+      transform: scale(1.15);
+    }
+
+    .cat-add-box {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .cat-filter-pill.active {
+      border-color: var(--text-main);
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       v14 升級 1：立體書架與「抽出小說」交互動畫
+       ========================================================= */
+    .bookshelf-wrapper {
+      position: relative;
+      padding: 20px 20px 0;
+      margin-bottom: 28px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(18,18,18,0.02) 0%, rgba(18,18,18,0.05) 100%);
+      border: 1px solid var(--border-color);
+      perspective: 1100px;
+    }
+
+    [data-theme="dark"] .bookshelf-wrapper {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.05) 100%);
+    }
+
+    .bookshelf-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 24px;
+      padding: 16px 12px 22px;
+      min-height: 225px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bookshelf-ledge {
+      height: 16px;
+      margin: 0 -20px;
+      border-radius: 0 0 13px 13px;
+      background: linear-gradient(180deg, #E2E0DC 0%, #C9C5BE 100%);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.10), inset 0 2px 3px rgba(255,255,255,0.65);
+      border-top: 1px solid rgba(255,255,255,0.5);
+    }
+
+    [data-theme="dark"] .bookshelf-ledge {
+      background: linear-gradient(180deg, #2D2B28 0%, #1C1B19 100%);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255,255,255,0.08);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .shelf-book {
+      position: relative;
+      width: 142px;
+      height: 196px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transform-origin: bottom center;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
+    }
+
+    .shelf-book:hover {
+      transform: translateY(-16px) rotateY(-12deg) rotateZ(-1.5deg) scale(1.04);
+      z-index: 10;
+    }
+
+    .shelf-book.selected {
+      transform: translateY(-22px) rotateY(-10deg) translateZ(20px) scale(1.06);
+      z-index: 12;
+    }
+
+    /* 書脊（左側立體厚度） */
+    .shelf-book::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 2px;
+      width: 10px;
+      height: calc(100% - 4px);
+      background: linear-gradient(90deg, #1E1E1E 0%, #3A3A3A 100%);
+      border-radius: 3px 0 0 3px;
+      transform: skewY(-6deg);
+      box-shadow: inset -1px 0 2px rgba(255,255,255,0.18);
+    }
+
+    [data-theme="dark"] .shelf-book::before {
+      background: linear-gradient(90deg, #0D0D0D 0%, #2B2B2B 100%);
+    }
+
+    /* 書頁側邊 */
+    .shelf-book::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 5px;
+      width: 6px;
+      height: calc(100% - 8px);
+      background: repeating-linear-gradient(180deg, #F5F2EB 0px, #F5F2EB 2px, #DCD6C8 3px);
+      border-radius: 0 2px 2px 0;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.18);
+    }
+
+    .shelf-book-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 3px 7px 7px 3px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 4px 8px 18px rgba(0,0,0,0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .shelf-book.selected .shelf-book-face {
+      border: 2px solid var(--accent-primary);
+      box-shadow: 10px 18px 28px rgba(0,0,0,0.24);
+    }
+
+    .shelf-book-cover-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .shelf-book-overlay {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .shelf-book-face.has-cover .shelf-book-overlay {
+      background: linear-gradient(180deg, rgba(18,18,18,0.15) 0%, rgba(18,18,18,0.78) 100%);
+      margin: -14px -12px -12px;
+      padding: 14px 12px 12px;
+      color: #FFFFFF;
+    }
+
+    .shelf-book-title {
+      font-family: var(--font-reader);
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .shelf-book-meta {
+      font-size: 0.72rem;
+      opacity: 0.78;
+      margin-top: 6px;
+    }
+
+    .shelf-book-drawn-badge {
+      display: none;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--accent-primary);
+      color: var(--accent-primary-fg);
+      font-weight: 700;
+    }
+
+    .shelf-book.selected .shelf-book-drawn-badge {
+      display: inline-block;
+    }
+
+    .shelf-selected-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .shelf-selected-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* =========================================================
+       v14 升級 2：置頂使用者筆記（條列式 + 核心設定無縫同步）
+       ========================================================= */
+    .pinned-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pinned-add-row input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .pinned-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pinned-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      transition: border-color 0.15s ease;
+    }
+
+    .pinned-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .pinned-item.disabled {
+      opacity: 0.55;
+    }
+
+    .pinned-item-text {
+      flex: 1;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .pinned-item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pinned-core-divider {
+      margin: 14px 0 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* =========================================================
+       v14 升級 3：角色卡 3 種顯示方式（網格 / 橫向條列 / 精簡圖鑑）
+       ========================================================= */
+    .cast-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .view-mode-switch {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      gap: 2px;
+    }
+
+    .view-mode-btn {
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .view-mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 模式 2：橫向條列（List） */
+    .cast-grid.mode-list {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .cast-grid.mode-list .char-card {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cast-grid.mode-list .char-card-header {
+      border-bottom: none;
+      padding-bottom: 0;
+      min-width: 220px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .cast-grid.mode-list .char-card-body {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cast-grid.mode-list .char-card-foot {
+      border-top: none !important;
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+      align-self: center;
+    }
+
+    /* 模式 3：精簡圖鑑（Compact） */
+    .cast-grid.mode-compact {
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .cast-grid.mode-compact .char-card {
+      align-items: center;
+      text-align: center;
+      padding: 18px 14px;
+      cursor: pointer;
+    }
+
+    .cast-grid.mode-compact .char-card:hover {
+      border-color: var(--text-main);
+      transform: translateY(-2px);
+    }
+
+    .cast-grid.mode-compact .char-card-header {
+      flex-direction: column;
+      border-bottom: none;
+      padding-bottom: 0;
+      gap: 8px;
+    }
+
+    .cast-grid.mode-compact .char-card-header-inner {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cast-grid.mode-compact .char-avatar-lg {
+      width: 68px;
+      height: 68px;
+      font-size: 1.5rem;
+    }
+
+    .cast-grid.mode-compact .char-card-body,
+    .cast-grid.mode-compact .char-card-foot {
+      display: none !important;
+    }
+
+    /* =========================================================
+       v14 升級 4：Whif 風格互動式人物關係圖
+       ========================================================= */
+    .rel-graph-canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .rel-graph-svg {
+      width: 100%;
+      height: 460px;
+      display: block;
+    }
+
+    .rel-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+
+    .rel-node.dimmed {
+      opacity: 0.22;
+    }
+
+    .rel-edge {
+      transition: opacity 0.22s ease, stroke-width 0.2s ease;
+    }
+
+    .rel-edge.dimmed {
+      opacity: 0.12;
+    }
+
+    .rel-edge.highlighted {
+      stroke-width: 3;
+    }
+
+    .rel-label-group {
+      transition: opacity 0.22s ease;
+    }
+
+    .rel-label-group.dimmed {
+      opacity: 0.12;
+    }
+
+    .rel-list-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .rel-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .rel-list-row:last-child {
+      border-bottom: none;
+    }
+
+    .rel-arrow-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .rel-arrow-badge.bidirectional {
+      background: rgba(139, 92, 246, 0.18);
+      color: #6D28D9;
+    }
+
+    [data-theme="dark"] .rel-arrow-badge.bidirectional {
+      background: rgba(167, 139, 250, 0.28);
+      color: #DDD6FE;
+    }
+
+    .rel-arrow-badge.oneway {
+      background: rgba(244, 114, 182, 0.18);
+      color: #BE185D;
+    }
+
+    [data-theme="dark"] .rel-arrow-badge.oneway {
+      background: rgba(244, 114, 182, 0.28);
+      color: #FBCFE8;
+    }
   </style>
 </head>
 <body>
@@ -1310,7 +2274,11 @@
       </div>
     </div>
 
-    <div class="books-grid" id="booksGrid"></div>
+    <div class="bookshelf-wrapper">
+      <div class="bookshelf-row" id="booksGrid"></div>
+      <div class="bookshelf-ledge"></div>
+    </div>
+    <div class="shelf-selected-bar" id="shelfSelectedBar"></div>
 
     <!-- 選定作品的章節目錄與時間線總覽 -->
     <div id="projectOverviewArea" class="overview-grid">
@@ -1328,15 +2296,21 @@
 
       <!-- 右側：故事時間線 & 角色關係演變脈絡 -->
       <div class="panel-box">
-        <div class="panel-box-header">
+        <div class="panel-box-header" style="flex-wrap:wrap; gap:8px;">
           <div class="panel-box-title">故事時間線與關係脈絡</div>
-          <button class="btn-sm" onclick="addTimelineNodePrompt()">＋ 記錄事件</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-solid btn-sm" id="autoOrganizeTimelineBtn" onclick="autoOrganizeTimelineAndRelations()">✨ AI 自動整理</button>
+            <button class="btn-sm" onclick="addTimelineNodePrompt()">＋ 手動補充</button>
+          </div>
         </div>
         <div class="timeline-list" id="timelineContainer"></div>
 
-        <div class="panel-box-header" style="margin-top:16px;">
+        <div class="panel-box-header" style="margin-top:16px; flex-wrap:wrap; gap:8px;">
           <div class="panel-box-title">角色關係演變脈絡</div>
-          <button class="btn-sm" onclick="editRelationshipsModal()">✏️ 編輯脈絡</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sm" onclick="switchView('studio'); switchStudioTab('relations');">🕸️ 查看關係圖</button>
+            <button class="btn-sm" onclick="editRelationshipsModal()">✏️ 微調</button>
+          </div>
         </div>
         <div id="relationshipContainer"></div>
       </div>
@@ -1358,15 +2332,25 @@
     <div class="studio-tabs">
       <button class="studio-tab active" data-stab="cast" onclick="switchStudioTab('cast')">👥 全角色人格設定卡</button>
       <button class="studio-tab" data-stab="world" onclick="switchStudioTab('world')">🏰 故事背景與封面設定</button>
-      <button class="studio-tab" data-stab="lore" onclick="switchStudioTab('lore')">📖 關鍵字書與置頂筆記</button>
+      <button class="studio-tab" data-stab="lore" onclick="switchStudioTab('lore')">📖 分級筆記與置頂設定</button>
+      <button class="studio-tab" data-stab="relations" onclick="switchStudioTab('relations')">🕸️ 人物關係圖</button>
     </div>
 
     <!-- 分頁 1：全角色人格設定卡 -->
     <div id="stab-cast" class="studio-panel">
-      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span class="hint-text">包含主控與所有配角。越清楚填寫「說話口吻」與「性格底線」，群像劇越不會串角色。</span>
-        <button class="btn-solid btn-sm" onclick="openCharacterModal()">＋ 新增角色卡</button>
+      <div class="cast-toolbar">
+        <span class="hint-text">包含主控與所有配角。支援彩色定位分類與 3 種版面切換。</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="view-mode-switch" title="切換角色卡顯示方式">
+            <button type="button" class="view-mode-btn active" data-cmode="grid" onclick="setCastViewMode('grid')">▦ 卡片</button>
+            <button type="button" class="view-mode-btn" data-cmode="list" onclick="setCastViewMode('list')">☰ 橫列</button>
+            <button type="button" class="view-mode-btn" data-cmode="compact" onclick="setCastViewMode('compact')">⊞ 圖鑑</button>
+          </div>
+          <button type="button" class="btn-sm" onclick="openRoleCategoryModal()">🗂️ 管理定位顏色</button>
+          <button type="button" class="btn-solid btn-sm" onclick="openCharacterModal()">＋ 新增角色卡</button>
+        </div>
       </div>
+      <div class="note-filter-bar" id="castRoleFilterBar"></div>
       <div class="cast-grid" id="castGrid"></div>
     </div>
 
@@ -1417,25 +2401,61 @@
     <!-- 分頁 3：關鍵字書與置頂筆記 -->
     <div id="stab-lore" class="studio-panel" style="display:none;">
       <div class="panel-box" style="margin-bottom:18px;">
-        <div class="panel-box-header">
-          <div class="panel-box-title">📌 置頂使用者筆記（User Notes）</div>
+        <div class="panel-box-header" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <div class="panel-box-title">📌 置頂核心設定與鐵律（User Notes）</div>
+            <div class="hint-text">條列式管理每回合必定置頂傳給 AI 的鐵律；下方「核心設定 / ★ 常駐筆記」會自動無縫同步顯示於此。</div>
+          </div>
         </div>
-        <p class="hint-text" style="margin-bottom:8px;">這裡的內容會在每一次對話時 100% 置頂傳送給 AI（適合放女主隱藏秘密、不可違背的劇情鐵律）。</p>
-        <textarea id="editUserNotes" rows="4" placeholder="例如：女主角表面順從家族，實則正在暗中收集皇太子與神殿勾結的證據..."></textarea>
-        <div style="margin-top:10px;">
-          <button class="btn-solid btn-sm" onclick="saveUserNotes()">儲存置頂筆記</button>
+        <div class="pinned-add-row">
+          <input type="text" id="newPinnedNoteInput" placeholder="輸入一條要置頂給 AI 的核心鐵律（按 Enter 新增）..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addPinnedNoteItem();}" />
+          <button type="button" class="btn-solid btn-sm" onclick="addPinnedNoteItem()">＋ 新增置頂鐵律</button>
         </div>
+        <div class="pinned-list" id="pinnedNotesList"></div>
+        <div id="syncedCoreSettingsWrap"></div>
       </div>
 
       <div class="panel-box">
         <div class="panel-box-header">
           <div>
-            <div class="panel-box-title">📖 關鍵字書（Lorebook）</div>
-            <div class="hint-text">平時依關鍵字動態載入；點擊「★ 標記星號」可將重要設定設為全劇常駐核心記憶</div>
+            <div class="panel-box-title">📖 分級筆記（系統自動萃取關鍵字）</div>
+            <div class="hint-text">可依類型分級管理、點「★ 標記常駐」置頂給 AI，或暫時「停用」劇透筆記。關鍵字會由系統自動整理！</div>
           </div>
-          <button class="btn-solid btn-sm" onclick="openLoreModal()">＋ 新增詞條</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sm" onclick="manageNoteCategories()">🗂️ 管理分類</button>
+            <button class="btn-solid btn-sm" onclick="openLoreModal()">＋ 新增筆記</button>
+          </div>
         </div>
+        <div class="note-filter-bar" id="studioNoteFilterBar"></div>
         <div id="loreListContainer"></div>
+      </div>
+    </div>
+
+    <!-- 分頁 4：人物關係圖（仿 Whif 互動式圓形關係圖） -->
+    <div id="stab-relations" class="studio-panel" style="display:none;">
+      <div class="panel-box" style="margin-bottom:16px;">
+        <div class="panel-box-header" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <div class="panel-box-title">🕸️ 人物關係圖</div>
+            <div class="hint-text">點擊或滑過角色頭像即可聚焦查看該角色的所有連線；實線雙向代表共同羈絆，虛線單向代表單方態度／心動。</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="selectedRelNodeId=null; renderRelationGraph();">顯示全部連線</button>
+            <button type="button" class="btn-sm" id="autoOrganizeGraphBtn" onclick="autoOrganizeTimelineAndRelations()">✨ AI 自動整理關係</button>
+            <button type="button" class="btn-solid btn-sm" onclick="openAddRelationModal()">＋ 新增關係連線</button>
+          </div>
+        </div>
+        <div class="rel-graph-canvas-wrap">
+          <svg id="relationGraphSvg" class="rel-graph-svg" viewBox="0 0 860 460"></svg>
+        </div>
+      </div>
+
+      <div class="rel-list-card">
+        <div class="panel-box-header">
+          <div class="panel-box-title" id="relListHeading">全部人物關係清單</div>
+          <button type="button" class="btn-sm" onclick="openAddRelationModal()">＋ 新增連線</button>
+        </div>
+        <div id="relationGraphList"></div>
       </div>
     </div>
   </main>
@@ -1684,15 +2704,18 @@
        模態視窗 4：新增 / 編輯角色人格設定卡（含頭像生成與上傳）
        ========================================================= -->
   <div class="modal-backdrop" id="charModal" onclick="if(event.target===this) closeModal('charModal')">
-    <div class="modal-card">
+    <div class="modal-card char-modal-wide">
       <div class="modal-header">
-        <h3 id="charModalTitle">編輯角色人格設定卡</h3>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h3 id="charModalTitle">編輯角色人格設定卡</h3>
+          <button type="button" class="btn-sm" onclick="applyCharTemplateToForm('charModal')">🪄 一鍵套用基礎模板</button>
+        </div>
         <button class="btn-sm" onclick="closeModal('charModal')">✕</button>
       </div>
       <input type="hidden" id="charEditId" />
 
       <div class="form-group">
-        <label>角色頭像／立繪（支援 AI 生成、上傳圖片或貼上網址）</label>
+        <label>角色頭像／立繪（不強制，支援 AI 生成、上傳圖片或貼上網址）</label>
         <div class="media-preview-row">
           <img id="charAvatarPreview" src="" alt="頭像預覽" class="char-avatar-lg" style="display:none;" />
           <div id="charAvatarPlaceholder" class="char-avatar-lg">角</div>
@@ -1708,40 +2731,67 @@
         </div>
       </div>
 
+      <div class="form-group">
+        <label>角色姓名 *</label>
+        <div class="name-gen-row">
+          <input type="text" id="charName" placeholder="例如：雷恩·馮·埃爾哈特" />
+          <select id="charNameStyle" style="width:auto;">
+            <option value="western">西洋（名＋姓）</option>
+            <option value="eastern">東方（姓＋名）</option>
+            <option value="fantasy">網文／奇幻風</option>
+          </select>
+          <button type="button" class="btn-sm" onclick="fillRandomName('charName', 'charNameStyle')">🎲 隨機生成</button>
+        </div>
+      </div>
+
       <div class="form-grid">
         <div class="form-group">
           <label>角色定位</label>
           <select id="charRoleType">
             <option value="mc">主控（我扮演的角色）</option>
-            <option value="main">主要角色（男主／核心人物）</option>
-            <option value="sub">群像配角</option>
+            <option value="male_lead">男主角（可複數）</option>
+            <option value="female_lead">女主角（可複數）</option>
+            <option value="ensemble">群像（複數主角／攻略對象）</option>
+            <option value="sub">配角</option>
+            <option value="villain">反派</option>
           </select>
         </div>
         <div class="form-group">
-          <label>角色姓名</label>
-          <input type="text" id="charName" placeholder="例如：雷恩·馮·埃爾哈特" />
+          <label>身分頭銜</label>
+          <input type="text" id="charTitle" placeholder="例如：帝國皇太子 / 羅賽爾公爵千金" />
         </div>
       </div>
 
       <div class="form-grid">
         <div class="form-group">
-          <label>身分頭銜</label>
-          <input type="text" id="charTitle" placeholder="例如：帝國皇太子 / 羅賽爾公爵千金" />
+          <label>年齡</label>
+          <input type="text" id="charAge" placeholder="例如：21歲" />
         </div>
         <div class="form-group">
-          <label>年齡與身高</label>
-          <input type="text" id="charAgeHeight" placeholder="例如：21歲 / 183cm" />
+          <label>身高</label>
+          <input type="text" id="charHeight" placeholder="例如：183cm" />
         </div>
       </div>
 
       <div class="form-group">
-        <label>外貌特徵與衣著習慣</label>
-        <input type="text" id="charAppearance" placeholder="例如：金髮藍眼，相貌出眾，總穿著白色正裝" />
+        <label>外貌特徵（頭髮、雙眼、五官、身材、給人的感覺）</label>
+        <textarea id="charAppearance" rows="3" placeholder="頭髮：&#10;雙眼：&#10;五官：&#10;身材：&#10;給人的感覺："></textarea>
       </div>
 
       <div class="form-group">
-        <label>性格底色與行為準則</label>
-        <textarea id="charPersonality" rows="3" placeholder="描寫角色的內在性格、價值觀與反差感..."></textarea>
+        <label>衣著習慣（常穿的衣服種類、色系、風格、特殊備註）</label>
+        <textarea id="charClothing" rows="3" placeholder="常穿種類：&#10;色系：&#10;風格：&#10;特殊備註："></textarea>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>性格</label>
+          <textarea id="charPersonality" rows="3" placeholder="描寫角色的內在性格與反差感..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>行為準則</label>
+          <textarea id="charPrinciples" rows="3" placeholder="角色做決定時的底線與原則..."></textarea>
+        </div>
       </div>
 
       <div class="form-group">
@@ -1749,9 +2799,42 @@
         <input type="text" id="charSpeechStyle" placeholder="例如：語氣冷淡克制、習慣用反問句、不輕易流露情緒" />
       </div>
 
+      <div class="form-grid">
+        <div class="form-group">
+          <label>喜好與厭惡</label>
+          <textarea id="charLikesDislikes" rows="2" placeholder="喜歡：... / 厭惡：..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>擅長與不擅長的領域</label>
+          <textarea id="charSkillsWeakness" rows="2" placeholder="擅長：... / 不擅長：..."></textarea>
+        </div>
+      </div>
+
       <div class="form-group">
-        <label>對主控的態度與隱藏秘密</label>
-        <textarea id="charSecret" rows="2" placeholder="例如：表面厭惡主控，實則正在暗中觀察她重生後的異常轉變..."></textarea>
+        <label>記憶點（其他比較具有辨識度的設定）</label>
+        <input type="text" id="charMemorable" placeholder="例如：緊張時會摩挲袖扣、左耳有一枚銀色耳釘" />
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>對主控的態度</label>
+          <textarea id="charAttitude" rows="2" placeholder="目前對主控的立場與情緒..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>隱藏起來不會示人的秘密</label>
+          <textarea id="charSecret" rows="2" placeholder="只有作者與角色本人知道的秘密..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-group" style="padding:12px; border:1px dashed var(--border-strong); border-radius:8px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+          <input type="checkbox" id="charHasSpecial" style="width:auto;" onchange="toggleSpecialSection('char')" />
+          <span>是否有特殊模板？（例如：種族、實際年齡 300 歲、魔力階級）</span>
+        </label>
+        <div id="charSpecialWrap" style="display:none; margin-top:10px;">
+          <div id="charSpecialList"></div>
+          <button type="button" class="btn-sm" onclick="addSpecialFieldRow('char')">＋ 新增特殊欄位</button>
+        </div>
       </div>
 
       <div style="display:flex; justify-content:space-between; margin-top:12px;">
@@ -1761,7 +2844,407 @@
     </div>
   </div>
 
+  <!-- 雙軌入口彈窗：「要建立什麼呢？」 -->
+  <div class="modal-backdrop" id="createChoiceModal" onclick="if(event.target===this) closeModal('createChoiceModal')">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>要建立什麼呢？</h3>
+        <button class="btn-sm" onclick="closeModal('createChoiceModal')">✕</button>
+      </div>
+      <div class="entry-choice-grid">
+        <div class="entry-choice-card selected" id="choiceCardProject" onclick="selectCreateChoice('project')">
+          <div class="entry-choice-icon">📚</div>
+          <div class="entry-choice-title">建立作品</div>
+          <div class="entry-choice-desc">透過 3 步驟精靈建立世界觀、多角色陣容與分級筆記</div>
+        </div>
+        <div class="entry-choice-card" id="choiceCardChar" onclick="selectCreateChoice('character')">
+          <div class="entry-choice-icon">🎭</div>
+          <div class="entry-choice-title">建立角色</div>
+          <div class="entry-choice-desc">直接開啟角色設定卡，新增人物到目前作品</div>
+        </div>
+      </div>
+      <button class="btn-solid" style="width:100%; padding:10px;" onclick="confirmCreateChoice()">開始建立 ▸</button>
+    </div>
+  </div>
+
+  <!-- 3 步驟建立作品精靈（融合 Whif 清爽流程 ＋ Crushie 模板與筆記） -->
+  <div class="wizard-overlay" id="projectWizard">
+    <div class="wizard-topbar">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-sm" onclick="closeProjectWizard()">◂ 返回</button>
+        <strong style="font-size:1.05rem;">建立新作品</strong>
+        <div class="wizard-steps">
+          <button class="wizard-step-tab active" data-wstep="1" onclick="goWizardStep(1)">1. 門面與標籤</button>
+          <button class="wizard-step-tab" data-wstep="2" onclick="goWizardStep(2)">2. 小說設定</button>
+          <button class="wizard-step-tab" data-wstep="3" onclick="goWizardStep(3)">3. 角色工作台</button>
+          <button class="wizard-step-tab" data-wstep="4" onclick="goWizardStep(4)">4. 開場</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-sm" onclick="resetWizardDraft()">↻ 重設</button>
+        <button class="btn-sm" onclick="saveWizardDraftManual()">💾 儲存草稿</button>
+      </div>
+    </div>
+
+    <div class="wizard-body">
+      <!-- 步驟 1：作品門面與標籤（合併介紹＋偏好＋自訂標籤） -->
+      <section class="wizard-step-panel active" id="wstep-1">
+        <div class="panel-box" style="margin-bottom:18px;">
+          <div class="form-group">
+            <label>作品縮圖 / 封面（不強制，留空也可繼續，之後隨時能補）</label>
+            <div class="media-preview-row">
+              <img id="wizCoverPreview" src="" alt="封面預覽" class="book-cover" style="display:none;" />
+              <div id="wizCoverPlaceholder" class="book-cover">封</div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn-solid btn-sm" id="wizGenCoverBtn" onclick="generateWizardCoverAI()">🎨 AI 生成封面</button>
+                  <button type="button" class="btn-sm" onclick="document.getElementById('wizCoverUpload').click()">📁 上傳圖片</button>
+                  <input type="file" id="wizCoverUpload" accept="image/*" style="display:none" onchange="handleWizardCoverUpload(event)" />
+                  <button type="button" class="btn-sm" onclick="clearWizardCover()">清除</button>
+                </div>
+                <input type="text" id="wizCoverUrl" placeholder="或貼上圖片網址 (https://...)" oninput="previewWizardCover()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>作品名稱 *</label>
+            <input type="text" id="wizTitle" placeholder="例如：救了黑幫少爺後，竟被他囚禁了" />
+          </div>
+
+          <div class="form-group">
+            <label>作品介紹 <span class="no-ai-badge">不會傳給 AI，不浪費額度</span></label>
+            <textarea id="wizIntro" rows="4" placeholder="寫下時代背景、氛圍、故事大綱或給自己看的靈感備忘..."></textarea>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="form-group">
+            <label>偏好設定（可選）</label>
+            <div class="pref-pill-row" id="wizPrefPills">
+              <button type="button" class="pill-btn" data-pref="BL" onclick="toggleWizPref(this)">BL（男 × 男）</button>
+              <button type="button" class="pill-btn" data-pref="BG" onclick="toggleWizPref(this)">BG（男 × 女）</button>
+              <button type="button" class="pill-btn" data-pref="GL" onclick="toggleWizPref(this)">GL（女 × 女）</button>
+              <button type="button" class="pill-btn" data-pref="無CP群像" onclick="toggleWizPref(this)">無 CP / 群像劇</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <label style="margin:0;">標籤分類（點選勾選；點 ✎ 可改名、✕ 可刪除）</label>
+              <span class="hint-text" id="wizSelectedTagCount">已選 0 個標籤</span>
+            </div>
+            <div id="wizTagAccordions"></div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <select id="wizNewTagCategory" style="width:auto;"></select>
+              <input type="text" id="wizNewTagInput" placeholder="自行輸入新標籤名稱後按 Enter 或點擊新增" style="flex:1; min-width:180px;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomTagToLibrary();}" />
+              <button type="button" class="btn-solid btn-sm" onclick="addCustomTagToLibrary()">＋ 新增標籤</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 步驟 2：小說設定（原分級筆記：自動萃取關鍵字 ＋ 星號常駐） -->
+      <section class="wizard-step-panel" id="wstep-2">
+        <div class="panel-box" style="margin-bottom:18px;">
+          <div class="panel-box-header" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="panel-box-title">新增小說設定筆記</div>
+              <div class="hint-text">不用自己打關鍵字！儲存時系統會自動從標題與內文整理關鍵字標籤，並可點「★」設為常駐記憶</div>
+            </div>
+            <button type="button" class="btn-sm" onclick="manageNoteCategories()">🗂️ 管理筆記分類</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>設定分類</label>
+              <select id="wizNoteCategory"></select>
+            </div>
+            <div class="form-group">
+              <label>筆記標題</label>
+              <input type="text" id="wizNoteTitle" placeholder="例如：皇宮噴泉池事件 / 帝國魔力階級" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>筆記內容</label>
+            <textarea id="wizNoteContent" rows="4" placeholder="寫下背景設定、能力分級、核心故事線或角色支線，方便自己看也讓 AI 記住..."></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.85rem; cursor:pointer;">
+              <input type="checkbox" id="wizNoteStarred" style="width:auto;" />
+              <span>★ 標記為全劇常駐核心記憶（每回合必定帶給 AI）</span>
+            </label>
+            <button type="button" class="btn-solid btn-sm" onclick="addNoteToWizardDraft()">＋ 加入筆記清單</button>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-box-header">
+            <div class="panel-box-title">已建立的小說設定（<span id="wizNoteCount">0</span>）</div>
+          </div>
+          <div class="note-filter-bar" id="wizNoteFilterBar"></div>
+          <div id="wizNoteListContainer"></div>
+        </div>
+      </section>
+
+      <!-- 步驟 3：左右雙欄核心角色設定工作台 -->
+      <section class="wizard-step-panel" id="wstep-3">
+        <div class="char-workbench">
+          <!-- 左半邊：角色模板編輯表單 -->
+          <div class="panel-box">
+            <div class="panel-box-header" style="flex-wrap:wrap; gap:8px;">
+              <div class="panel-box-title" id="wizCharFormTitle">新增角色設定卡</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-sm" onclick="applyCharTemplateToForm('wiz')">🪄 一鍵套用基礎模板</button>
+                <button type="button" class="btn-sm" onclick="resetWizCharForm()">清空欄位</button>
+              </div>
+            </div>
+            <input type="hidden" id="wizCharEditIdx" value="" />
+
+            <div class="form-group">
+              <label>角色姓名 *</label>
+              <div class="name-gen-row">
+                <input type="text" id="wizCharName" placeholder="輸入姓名或點擊右側隨機生成" />
+                <select id="wizCharNameStyle" style="width:auto;">
+                  <option value="western">西洋（名＋姓）</option>
+                  <option value="eastern">東方（姓＋名）</option>
+                  <option value="fantasy">網文／奇幻風</option>
+                </select>
+                <button type="button" class="btn-sm" onclick="fillRandomName('wizCharName', 'wizCharNameStyle')">🎲 隨機生成</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>角色定位（支援複數主角）</label>
+                <select id="wizCharRoleType">
+                  <option value="mc">主控（我扮演）</option>
+                  <option value="male_lead">男主角</option>
+                  <option value="female_lead">女主角</option>
+                  <option value="ensemble">群像（複數主角）</option>
+                  <option value="sub">配角</option>
+                  <option value="villain">反派</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>身分頭銜</label>
+                <input type="text" id="wizCharTitle" placeholder="例如：帝國皇太子" />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>年齡</label>
+                <input type="text" id="wizCharAge" placeholder="例如：21歲" />
+              </div>
+              <div class="form-group">
+                <label>身高</label>
+                <input type="text" id="wizCharHeight" placeholder="例如：183cm" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>外貌特徵（頭髮 / 雙眼 / 五官 / 身材 / 給人的感覺）</label>
+              <textarea id="wizCharAppearance" rows="3" placeholder="點上方「一鍵套用基礎模板」可自動帶入骨架"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>衣著習慣（常穿種類 / 色系 / 風格 / 特殊備註）</label>
+              <textarea id="wizCharClothing" rows="3" placeholder="點上方「一鍵套用基礎模板」可自動帶入骨架"></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>性格</label>
+                <textarea id="wizCharPersonality" rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label>行為準則</label>
+                <textarea id="wizCharPrinciples" rows="2"></textarea>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>說話口吻與語氣特徵</label>
+              <input type="text" id="wizCharSpeechStyle" placeholder="例如：語氣冷淡克制、習慣用反問句" />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>喜好與厭惡</label>
+                <textarea id="wizCharLikesDislikes" rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label>擅長與不擅長的領域</label>
+                <textarea id="wizCharSkillsWeakness" rows="2"></textarea>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>記憶點（其他具辨識度的設定）</label>
+              <input type="text" id="wizCharMemorable" />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>對主控的態度</label>
+                <textarea id="wizCharAttitude" rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label>隱藏起來不會示人的秘密</label>
+                <textarea id="wizCharSecret" rows="2"></textarea>
+              </div>
+            </div>
+
+            <div class="form-group" style="padding:12px; border:1px dashed var(--border-strong); border-radius:8px;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main);">
+                <input type="checkbox" id="wizCharHasSpecial" style="width:auto;" onchange="toggleSpecialSection('wizChar')" />
+                <span>是否有特殊模板？（自訂主題與描述，例如：實際年齡 / 300歲）</span>
+              </label>
+              <div id="wizCharSpecialWrap" style="display:none; margin-top:10px;">
+                <div id="wizCharSpecialList"></div>
+                <button type="button" class="btn-sm" onclick="addSpecialFieldRow('wizChar')">＋ 新增特殊欄位</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn-solid" style="width:100%;" id="wizSaveCharBtn" onclick="saveCharToWizardDraft()">＋ 加入右側角色清單</button>
+          </div>
+
+          <!-- 右半邊：已建立的角色卡清單 + 開場情境 -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="panel-box">
+              <div class="panel-box-header">
+                <div class="panel-box-title">已設定角色卡（<span id="wizCharCount">0</span>）</div>
+                <span class="hint-text">點擊卡片檢視細節</span>
+              </div>
+              <div id="wizCharListContainer"></div>
+            </div>
+
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 步驟 4：世界觀與第一章開場（選填） -->
+      <section class="wizard-step-panel" id="wstep-4">
+        <div class="panel-box" style="max-width:860px; margin:0 auto;">
+          <div class="panel-box-header">
+            <div>
+              <div class="panel-box-title">世界觀與第一章開場（選填）</div>
+              <div class="hint-text">留空也可直接建立作品，之後隨時能在「創作工作室」或第一章內補寫</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>世界觀 / 故事核心背景</label>
+            <textarea id="wizWorldBg" rows="5" placeholder="簡述時代背景、勢力與核心衝突..."></textarea>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>第一章開場情境（建立後直接成為第一章第一段）</label>
+            <textarea id="wizOpeningScene" rows="8" placeholder="可用「」標示台詞、*...* 標示環境或動作..."></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="wizard-footer">
+      <button class="btn-sm" id="wizPrevBtn" onclick="stepWizardDelta(-1)">← 上一步</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-solid" id="wizNextBtn" onclick="stepWizardDelta(1)">下一步 →</button>
+        <button class="btn-solid" id="wizFinishBtn" style="display:none;" onclick="finishCreateProjectWizard()">✨ 建立作品並開始寫作</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Notion 風格角色定位顏色管理視窗 -->
+  <div class="modal-backdrop" id="roleCategoryModal" style="z-index:130;" onclick="if(event.target===this) closeModal('roleCategoryModal')">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-header">
+        <div>
+          <h3>🗂️ 管理角色定位與顏色</h3>
+          <div class="hint-text">與筆記分類相同邏輯，可自由修改名稱或更換圓點標籤配色</div>
+        </div>
+        <button class="btn-sm" onclick="closeModal('roleCategoryModal')">✕</button>
+      </div>
+      <div class="cat-manager-list" id="roleCategoryManagerList"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn-solid btn-sm" onclick="closeModal('roleCategoryModal')">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增人物關係連線視窗 -->
+  <div class="modal-backdrop" id="relationEdgeModal" style="z-index:130;" onclick="if(event.target===this) closeModal('relationEdgeModal')">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h3>🕸️ 新增人物關係連線</h3>
+        <button class="btn-sm" onclick="closeModal('relationEdgeModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>角色 A（起點）</label>
+          <select id="relFromSelect"></select>
+        </div>
+        <div class="form-group">
+          <label>角色 B（終點）</label>
+          <select id="relToSelect"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>關係方向</label>
+        <select id="relTypeSelect">
+          <option value="bidirectional">↔ 雙向實線（共同關係、好友、兄妹、宿敵）</option>
+          <option value="oneway">→ 單向虛線（暗戀、曾經的心動、戒備、觀察）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>關係標籤文字（簡短顯示在連線上）</label>
+        <input type="text" id="relLabelInput" placeholder="例如：國中以來的好友 / 曾經的心動 / 暗中守護" />
+      </div>
+      <div class="form-group">
+        <label>連線顏色（預設沿用起點角色的定位色）</label>
+        <div class="color-swatch-row" id="relEdgeColorSwatches"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button type="button" class="btn-sm" onclick="closeModal('relationEdgeModal')">取消</button>
+        <button type="button" class="btn-solid btn-sm" onclick="saveRelationEdge()">＋ 加入關係圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notion 風格筆記分類管理視窗 -->
+  <div class="modal-backdrop" id="noteCategoryModal" style="z-index:130;" onclick="if(event.target===this) closeModal('noteCategoryModal')">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-header">
+        <div>
+          <h3>🗂️ 管理分類屬性</h3>
+          <div class="hint-text">點擊名稱直接改名、點色點更換標籤顏色，或新增／刪除分類</div>
+        </div>
+        <button class="btn-sm" onclick="closeModal('noteCategoryModal')">✕</button>
+      </div>
+
+      <div class="cat-add-box">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="newCatNameInput" placeholder="輸入新分類名稱（例如：勢力關係、伏筆）" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault(); addNoteCategoryItem();}" />
+          <button type="button" class="btn-solid btn-sm" onclick="addNoteCategoryItem()">＋ 新增</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="hint-text">選擇顏色：</span>
+          <div class="color-swatch-row" id="newCatColorSwatches"></div>
+        </div>
+      </div>
+
+      <div class="cat-manager-list" id="noteCategoryManagerList"></div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn-solid btn-sm" onclick="closeModal('noteCategoryModal')">完成</button>
+      </div>
+    </div>
+  </div>
+
   <!-- =========================================================
+       Firebase SDK 與核心應用程式邏輯  <!-- =========================================================
        Firebase SDK 與核心應用程式邏輯
        ========================================================= -->
   <script type="module">
@@ -2038,6 +3521,14 @@
           { charName: "雷恩（皇太子）", status: "高度厭惡與防備，認定她的一切轉變皆是演戲。" },
           { charName: "莉潔（聖女）", status: "心存畏懼，但尚未對她產生真正的恨意。" }
         ],
+        relationGraph: [
+          { id: "rg_1", from: "char_mc", to: "char_duke", type: "bidirectional", label: "疏離中的父女" },
+          { id: "rg_2", from: "char_mc", to: "char_brother", type: "bidirectional", label: "嘴硬心軟的兄妹" },
+          { id: "rg_3", from: "char_crown_prince", to: "char_mc", type: "oneway", label: "高度戒備與厭惡" },
+          { id: "rg_4", from: "char_crown_prince", to: "char_saintess", type: "bidirectional", label: "深情守護的未婚夫妻" },
+          { id: "rg_5", from: "char_second_prince", to: "char_mc", type: "oneway", label: "產生興致與觀察" },
+          { id: "rg_6", from: "char_saintess", to: "char_mc", type: "oneway", label: "心存畏懼與疑惑" }
+        ],
         chapters: [
           {
             id: "ch_01",
@@ -2073,6 +3564,30 @@
       projects: [],
       activeProjectId: "proj_villainess_01",
       activeChapterId: "ch_01",
+      tagLibrary: {
+        "類型 / 世界觀": ["西洋宮廷", "惡女重生", "群像劇", "現代都市", "校園奇幻", "懸疑", "豪門少爺", "暗黑系", "人外", "身負秘密"],
+        "關係 / 題材": ["初次見面", "青梅竹馬", "宿敵", "契約結婚", "前任", "命中注定", "家族救贖", "破鏡重圓"],
+        "風格": ["權謀", "治癒", "虐戀", "甜寵", "暗黑", "反差萌"],
+        "角色屬性": ["高冷", "寡言", "毒舌", "腹黑", "彆扭", "傲嬌", "病嬌", "佔有慾", "執著", "獨家偏愛", "年上", "年下"]
+      },
+      noteCategories: ["核心設定", "世界觀", "能力分級", "核心故事線", "角色支線"],
+      noteCatColors: {
+        "核心設定": "red",
+        "世界觀": "blue",
+        "能力分級": "purple",
+        "核心故事線": "amber",
+        "角色支線": "green"
+      },
+      roleMeta: {
+        mc:          { label: "主控（玩家）", color: "purple" },
+        main:        { label: "主要角色",     color: "blue" },
+        male_lead:   { label: "男主角",       color: "blue" },
+        female_lead: { label: "女主角",       color: "pink" },
+        ensemble:    { label: "群像主角",     color: "amber" },
+        sub:         { label: "配角",         color: "green" },
+        villain:     { label: "反派",         color: "red" }
+      },
+      castViewMode: "grid",
       prefs: {
         theme: "light",
         layoutMode: "novel",
@@ -2108,6 +3623,21 @@
           }
           if (parsed.prefs) {
             window.appState.prefs = { ...window.appState.prefs, ...parsed.prefs };
+          }
+          if (parsed.tagLibrary && typeof parsed.tagLibrary === "object") {
+            window.appState.tagLibrary = parsed.tagLibrary;
+          }
+          if (Array.isArray(parsed.noteCategories) && parsed.noteCategories.length > 0) {
+            window.appState.noteCategories = parsed.noteCategories;
+          }
+          if (parsed.noteCatColors && typeof parsed.noteCatColors === "object") {
+            window.appState.noteCatColors = { ...window.appState.noteCatColors, ...parsed.noteCatColors };
+          }
+          if (parsed.roleMeta && typeof parsed.roleMeta === "object") {
+            window.appState.roleMeta = { ...window.appState.roleMeta, ...parsed.roleMeta };
+          }
+          if (parsed.castViewMode) {
+            window.appState.castViewMode = parsed.castViewMode;
           }
         } catch (e) {
           window.appState.projects = JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
@@ -2558,13 +4088,14 @@
 
     function renderBookshelf() {
       const grid = document.getElementById("booksGrid");
+      const selectedBar = document.getElementById("shelfSelectedBar");
       grid.innerHTML = "";
 
       window.appState.projects.forEach(proj => {
         const isSelected = proj.id === window.appState.activeProjectId;
-        const card = document.createElement("div");
-        card.className = `book-card ${isSelected ? "selected" : ""}`;
-        card.onclick = () => {
+        const book = document.createElement("div");
+        book.className = `shelf-book ${isSelected ? "selected" : ""}`;
+        book.onclick = () => {
           window.appState.activeProjectId = proj.id;
           if (!proj.chapters.find(c => c.id === window.appState.activeChapterId)) {
             window.appState.activeChapterId = proj.chapters[0]?.id;
@@ -2572,30 +4103,41 @@
           renderBookshelf();
         };
 
-        const tagsHtml = (proj.tags || []).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join("");
-        const coverHtml = proj.coverUrl
-          ? `<img src="${escapeHtml(proj.coverUrl)}" class="book-cover" alt="封面" />`
-          : `<div class="book-cover">${escapeHtml(proj.title.slice(0, 1))}</div>`;
-
-        card.innerHTML = `
-          <div class="book-card-top">
-            <div class="book-cover-wrap">${coverHtml}</div>
-            <div class="book-meta">
-              <h3>${escapeHtml(proj.title)}</h3>
-              <div class="tag-list">${tagsHtml}</div>
-              <div class="book-desc">${escapeHtml(proj.worldBackground || "")}</div>
-            </div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--text-muted); border-top:1px solid var(--border-color); padding-top:8px;">
-            <span>共 ${proj.chapters.length} 個章節 · ${proj.characters.length} 位角色</span>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-sm" onclick="event.stopPropagation(); window.appState.activeProjectId='${proj.id}'; switchView('studio'); switchStudioTab('world');">封面/設定</button>
-              <button class="btn-solid btn-sm" onclick="event.stopPropagation(); window.appState.activeProjectId='${proj.id}'; window.appState.activeChapterId='${proj.chapters[0]?.id || ""}'; switchView('writing')">繼續寫作</button>
+        const hasCover = !!proj.coverUrl;
+        const coverImg = hasCover ? `<img src="${escapeHtml(proj.coverUrl)}" class="shelf-book-cover-img" alt="封面" />` : "";
+        book.innerHTML = `
+          <div class="shelf-book-face ${hasCover ? "has-cover" : ""}">
+            ${coverImg}
+            <span class="shelf-book-drawn-badge">已抽出</span>
+            <div class="shelf-book-overlay">
+              <div>
+                <div class="shelf-book-title">${escapeHtml(proj.title)}</div>
+              </div>
+              <div class="shelf-book-meta">${proj.chapters.length} 章 · ${proj.characters.length} 角色</div>
             </div>
           </div>
         `;
-        grid.appendChild(card);
+        grid.appendChild(book);
       });
+
+      const activeProj = getActiveProject();
+      if (selectedBar && activeProj) {
+        const tagsHtml = (activeProj.tags || []).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join("");
+        selectedBar.innerHTML = `
+          <div class="shelf-selected-info">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:1.05rem;">《${escapeHtml(activeProj.title)}》</strong>
+              <div class="tag-list" style="margin-bottom:0;">${tagsHtml}</div>
+            </div>
+            <div class="hint-text">${escapeHtml((activeProj.worldBackground || activeProj.intro || "尚未填寫簡介").slice(0, 110))}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-sm" onclick="switchView('studio'); switchStudioTab('relations');">🕸️ 人物關係圖</button>
+            <button class="btn-sm" onclick="switchView('studio'); switchStudioTab('world');">封面／設定</button>
+            <button class="btn-solid btn-sm" onclick="window.appState.activeChapterId='${activeProj.chapters[0]?.id || ""}'; switchView('writing')">繼續寫作 ▸</button>
+          </div>
+        `;
+      }
 
       renderOverviewPanels();
     }
@@ -2662,65 +4204,8 @@
     }
 
     function openNewProjectModal() {
-      const title = prompt("請輸入新小說專案名稱（例如：不存在的學園）：");
-      if (!title || !title.trim()) return;
-      const tagsRaw = prompt("請輸入世界觀標籤（用逗號分隔，例如：校園奇幻, 懸疑, 群像劇）：", "奇幻, 群像劇");
-      const newProj = {
-        id: "proj_" + Date.now(),
-        title: title.trim(),
-        tags: (tagsRaw || "").split(/[,，]/).map(s => s.trim()).filter(Boolean),
-        coverUrl: "",
-        worldBackground: "在這裡寫下故事的世界觀設定、前世今生或核心背景...",
-        currentSituation: "描述故事開局時的局勢與各方立場...",
-        openingScene: "夜色微涼，新的故事即將拉開序幕...",
-        userNotes: "",
-        characters: [
-          {
-            id: "char_mc_" + Date.now(),
-            roleType: "mc",
-            name: "女主角（主控）",
-            title: "故事主角",
-            ageHeight: "",
-            avatarUrl: "",
-            appearance: "",
-            personality: "冷靜敏銳，擁有獨立思考能力。",
-            speechStyle: "自然克制",
-            secret: ""
-          }
-        ],
-        lorebook: [],
-        timeline: [
-          { id: "tl_" + Date.now(), chapterRef: "第一章", timeLabel: "故事開端", text: "故事正式展開。", starred: true }
-        ],
-        relationships: [],
-        chapters: [
-          {
-            id: "ch_" + Date.now(),
-            order: 1,
-            title: "第一章　序幕",
-            branchName: "",
-            summary: "故事的開端。",
-            plotGoal: "建立開局氛圍與角色登場",
-            goalDone: false,
-            activeCastIds: [],
-            turns: [
-              {
-                id: "turn_" + Date.now(),
-                speakerType: "npc",
-                speakerLabel: "開場情境",
-                text: "夜色微涼，新的故事即將拉開序幕...",
-                scene: { time: "黃昏 | 晴朗", location: "初始場景", attire: "日常服飾" }
-              }
-            ]
-          }
-        ]
-      };
-
-      window.appState.projects.push(newProj);
-      window.appState.activeProjectId = newProj.id;
-      window.appState.activeChapterId = newProj.chapters[0].id;
-      saveLocalState(true);
-      renderBookshelf();
+      selectCreateChoice("project");
+      openModal("createChoiceModal");
     }
 
     function createNewChapter() {
@@ -2859,7 +4344,10 @@
     function switchStudioTab(tabName) {
       document.querySelectorAll(".studio-tab").forEach(b => b.classList.toggle("active", b.dataset.stab === tabName));
       document.querySelectorAll(".studio-panel").forEach(p => p.style.display = "none");
-      document.getElementById(`stab-${tabName}`).style.display = "block";
+      const panel = document.getElementById(`stab-${tabName}`);
+      if (panel) panel.style.display = "block";
+      if (tabName === "relations") renderRelationGraph();
+      if (tabName === "lore") renderPinnedNotesPanel(getActiveProject());
     }
 
     function renderStudio() {
@@ -2876,64 +4364,12 @@
       document.getElementById("editWorldBackground").value = proj.worldBackground || "";
       document.getElementById("editCurrentSituation").value = proj.currentSituation || "";
       document.getElementById("editOpeningScene").value = proj.openingScene || "";
-      document.getElementById("editUserNotes").value = proj.userNotes || "";
+      ensureUserNotesList(proj);
+      renderPinnedNotesPanel(proj);
 
-      const grid = document.getElementById("castGrid");
-      grid.innerHTML = "";
-      const roleMap = { mc: "主控（玩家）", main: "主要角色", sub: "群像配角" };
-
-      proj.characters.forEach(c => {
-        const card = document.createElement("div");
-        card.className = "char-card";
-        const avatarHtml = c.avatarUrl
-          ? `<img src="${escapeHtml(c.avatarUrl)}" class="char-avatar-lg" alt="頭像" />`
-          : `<div class="char-avatar-lg">${escapeHtml(c.name.slice(0, 1))}</div>`;
-
-        card.innerHTML = `
-          <div class="char-card-header">
-            <div style="display:flex; align-items:center; gap:10px;">
-              ${avatarHtml}
-              <div>
-                <strong style="font-size:1.02rem;">${escapeHtml(c.name)}</strong>
-                <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(c.title || "")} ${c.ageHeight ? `· ${escapeHtml(c.ageHeight)}` : ""}</div>
-              </div>
-            </div>
-            <span class="role-pill">${roleMap[c.roleType] || "角色"}</span>
-          </div>
-          ${c.appearance ? `<div class="char-field"><span>外貌衣著：</span>${escapeHtml(c.appearance)}</div>` : ""}
-          ${c.personality ? `<div class="char-field"><span>性格底色：</span>${escapeHtml(c.personality)}</div>` : ""}
-          ${c.speechStyle ? `<div class="char-field"><span>說話口吻：</span>${escapeHtml(c.speechStyle)}</div>` : ""}
-          ${c.secret ? `<div class="char-field"><span>態度與秘密：</span>${escapeHtml(c.secret)}</div>` : ""}
-          <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end;">
-            <button class="btn-sm" onclick="openCharacterModal('${c.id}')">✏️ 修改設定 / 頭像</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-
-      // 渲染關鍵字書（支援 ★ 星號常駐標記）
-      const loreList = document.getElementById("loreListContainer");
-      loreList.innerHTML = "";
-      if (!proj.lorebook || proj.lorebook.length === 0) {
-        loreList.innerHTML = `<p class="hint-text">尚未建立關鍵字詞條。</p>`;
-      } else {
-        proj.lorebook.forEach((item, idx) => {
-          const div = document.createElement("div");
-          div.className = `chapter-item ${item.starred ? "starred-lore" : ""}`;
-          div.innerHTML = `
-            <div class="chapter-item-header">
-              <strong>${item.starred ? "★ " : ""}觸發關鍵字：${escapeHtml(item.keywords)}</strong>
-              <div style="display:flex; gap:6px;">
-                <button class="btn-sm ${item.starred ? "btn-solid" : ""}" onclick="toggleLoreStar(${idx})" title="標記星號後，此設定無需關鍵字也會常駐置頂給 AI">${item.starred ? "★ 已標記常駐" : "☆ 標記星號"}</button>
-                <button class="btn-sm" onclick="editLoreEntry(${idx})">✏️ 編輯</button>
-                <button class="btn-sm" onclick="deleteLoreEntry(${idx})">🗑️ 刪除</button>
-              </div>
-            </div>
-            <div class="chapter-summary" style="margin-bottom:0;">${escapeHtml(item.content)}</div>
-          `;
-          loreList.appendChild(div);
-        });
-      }
+      renderCastSection(proj);
+      // 渲染分級筆記（自動萃取關鍵字、支援分類篩選、★ 常駐、啟用/停用）
+      renderStudioNotes(proj);
     }
 
     function openCharacterModal(charId = null) {
@@ -2947,27 +4383,53 @@
         document.getElementById("charRoleType").value = c.roleType || "main";
         document.getElementById("charName").value = c.name || "";
         document.getElementById("charTitle").value = c.title || "";
-        document.getElementById("charAgeHeight").value = c.ageHeight || "";
+        // 相容舊資料的 ageHeight 欄位
+        const fallbackAge = c.age || (c.ageHeight ? c.ageHeight.split("/")[0]?.trim() : "");
+        const fallbackHeight = c.height || (c.ageHeight && c.ageHeight.includes("/") ? c.ageHeight.split("/")[1]?.trim() : "");
+        document.getElementById("charAge").value = fallbackAge || "";
+        document.getElementById("charHeight").value = fallbackHeight || "";
         document.getElementById("charAvatarUrl").value = c.avatarUrl || "";
         document.getElementById("charAvatarPlaceholder").textContent = c.name.slice(0, 1);
         document.getElementById("charAppearance").value = c.appearance || "";
+        document.getElementById("charClothing").value = c.clothing || "";
         document.getElementById("charPersonality").value = c.personality || "";
+        document.getElementById("charPrinciples").value = c.principles || "";
         document.getElementById("charSpeechStyle").value = c.speechStyle || "";
+        document.getElementById("charLikesDislikes").value = c.likesDislikes || "";
+        document.getElementById("charSkillsWeakness").value = c.skillsWeakness || "";
+        document.getElementById("charMemorable").value = c.memorable || "";
+        document.getElementById("charAttitude").value = c.attitude || "";
         document.getElementById("charSecret").value = c.secret || "";
+
+        const sFields = Array.isArray(c.specialFields) ? c.specialFields : [];
+        document.getElementById("charHasSpecial").checked = sFields.length > 0;
+        document.getElementById("charSpecialWrap").style.display = sFields.length > 0 ? "block" : "none";
+        document.getElementById("charSpecialList").innerHTML = "";
+        sFields.forEach(sf => addSpecialFieldRow("char", sf.topic, sf.desc));
         delBtn.style.display = "inline-flex";
       } else {
         document.getElementById("charModalTitle").textContent = "新增角色人格設定卡";
         document.getElementById("charEditId").value = "";
-        document.getElementById("charRoleType").value = "main";
+        document.getElementById("charRoleType").value = "male_lead";
         document.getElementById("charName").value = "";
         document.getElementById("charTitle").value = "";
-        document.getElementById("charAgeHeight").value = "";
+        document.getElementById("charAge").value = "";
+        document.getElementById("charHeight").value = "";
         document.getElementById("charAvatarUrl").value = "";
         document.getElementById("charAvatarPlaceholder").textContent = "角";
         document.getElementById("charAppearance").value = "";
+        document.getElementById("charClothing").value = "";
         document.getElementById("charPersonality").value = "";
+        document.getElementById("charPrinciples").value = "";
         document.getElementById("charSpeechStyle").value = "";
+        document.getElementById("charLikesDislikes").value = "";
+        document.getElementById("charSkillsWeakness").value = "";
+        document.getElementById("charMemorable").value = "";
+        document.getElementById("charAttitude").value = "";
         document.getElementById("charSecret").value = "";
+        document.getElementById("charHasSpecial").checked = false;
+        document.getElementById("charSpecialWrap").style.display = "none";
+        document.getElementById("charSpecialList").innerHTML = "";
         delBtn.style.display = "none";
       }
       previewAvatarFromInput();
@@ -2983,17 +4445,30 @@
         return;
       }
 
+      const age = document.getElementById("charAge").value.trim();
+      const height = document.getElementById("charHeight").value.trim();
+      const hasSpecial = document.getElementById("charHasSpecial").checked;
+
       const payload = {
         id: id || "char_" + Date.now(),
         roleType: document.getElementById("charRoleType").value,
         name,
         title: document.getElementById("charTitle").value.trim(),
-        ageHeight: document.getElementById("charAgeHeight").value.trim(),
+        age,
+        height,
+        ageHeight: [age, height].filter(Boolean).join(" / "),
         avatarUrl: document.getElementById("charAvatarUrl").value.trim(),
         appearance: document.getElementById("charAppearance").value.trim(),
+        clothing: document.getElementById("charClothing").value.trim(),
         personality: document.getElementById("charPersonality").value.trim(),
+        principles: document.getElementById("charPrinciples").value.trim(),
         speechStyle: document.getElementById("charSpeechStyle").value.trim(),
-        secret: document.getElementById("charSecret").value.trim()
+        likesDislikes: document.getElementById("charLikesDislikes").value.trim(),
+        skillsWeakness: document.getElementById("charSkillsWeakness").value.trim(),
+        memorable: document.getElementById("charMemorable").value.trim(),
+        attitude: document.getElementById("charAttitude").value.trim(),
+        secret: document.getElementById("charSecret").value.trim(),
+        specialFields: hasSpecial ? collectSpecialFields("char") : []
       };
 
       if (id) {
@@ -3042,12 +4517,25 @@
     }
 
     function openLoreModal() {
-      const keywords = prompt("請輸入觸發關鍵字（多個關鍵字請用逗號分隔，例如：神殿,聖女,教皇）：");
-      if (!keywords || !keywords.trim()) return;
-      const content = prompt("請輸入對應的世界觀設定內容：");
+      const cats = window.appState.noteCategories || ["核心設定", "世界觀", "能力分級", "核心故事線", "角色支線"];
+      const catHint = cats.join(" / ");
+      const category = prompt(`請輸入筆記分級（可選：${catHint}）：`, cats[0] || "核心設定");
+      if (category === null) return;
+      const title = prompt("請輸入筆記標題（例如：皇宮噴泉池事件）：", "");
+      if (title === null) return;
+      const content = prompt("請輸入筆記內容（系統將自動整理關鍵字）：");
       if (!content || !content.trim()) return;
       const proj = getActiveProject();
-      proj.lorebook.push({ id: "lore_" + Date.now(), keywords: keywords.trim(), content: content.trim(), starred: false });
+      const autoKw = extractAutoKeywords(title + " " + content, proj.characters || []);
+      proj.lorebook.push({
+        id: "lore_" + Date.now(),
+        category: category.trim() || "核心設定",
+        title: title.trim() || "未命名筆記",
+        keywords: autoKw.join(","),
+        content: content.trim(),
+        starred: false,
+        enabled: true
+      });
       saveLocalState(true);
       renderStudio();
     }
@@ -3056,12 +4544,17 @@
       const proj = getActiveProject();
       const item = proj.lorebook[idx];
       if (!item) return;
-      const newKw = prompt("修改觸發關鍵字：", item.keywords);
-      if (newKw === null) return;
-      const newContent = prompt("修改設定內容：", item.content);
+      const cats = window.appState.noteCategories || ["核心設定", "世界觀", "能力分級", "核心故事線", "角色支線"];
+      const newCat = prompt(`修改筆記分級（${cats.join(" / ")}）：`, item.category || cats[0]);
+      if (newCat === null) return;
+      const newTitle = prompt("修改筆記標題：", item.title || item.keywords || "");
+      if (newTitle === null) return;
+      const newContent = prompt("修改筆記內容（儲存後自動更新關鍵字）：", item.content);
       if (newContent === null) return;
-      item.keywords = newKw.trim() || item.keywords;
+      item.category = newCat.trim() || "核心設定";
+      item.title = newTitle.trim() || item.title || "未命名筆記";
       item.content = newContent.trim() || item.content;
+      item.keywords = extractAutoKeywords(item.title + " " + item.content, proj.characters || []).join(",");
       saveLocalState(true);
       renderStudio();
     }
@@ -3073,8 +4566,15 @@
       renderStudio();
     }
 
+    function toggleLoreEnabled(idx) {
+      const proj = getActiveProject();
+      proj.lorebook[idx].enabled = proj.lorebook[idx].enabled === false ? true : false;
+      saveLocalState(true);
+      renderStudio();
+    }
+
     function deleteLoreEntry(idx) {
-      if (!confirm("確定刪除此關鍵字詞條？")) return;
+      if (!confirm("確定刪除此則筆記？")) return;
       const proj = getActiveProject();
       proj.lorebook.splice(idx, 1);
       saveLocalState(true);
@@ -3381,10 +4881,11 @@
       const absentNpcs = proj.characters.filter(c => c.roleType !== "mc" && !(ch.activeCastIds || []).includes(c.id));
 
       const recentContextText = (ch.turns || []).slice(-6).map(t => t.text).join("\n") + "\n" + userActionText;
-      const starredLore = (proj.lorebook || []).filter(entry => entry.starred);
+      const starredLore = (proj.lorebook || []).filter(entry => entry.enabled !== false && entry.starred);
       const triggeredLore = (proj.lorebook || []).filter(entry => {
-        if (entry.starred) return false;
-        const kws = entry.keywords.split(/[,，]/).map(k => k.trim()).filter(Boolean);
+        if (entry.enabled === false || entry.starred) return false;
+        const kwText = entry.keywords || extractAutoKeywords((entry.title || "") + " " + (entry.content || ""), proj.characters || []).join(",");
+        const kws = kwText.split(/[,，]/).map(k => k.trim()).filter(Boolean);
         return kws.some(kw => recentContextText.includes(kw));
       });
 
@@ -3403,10 +4904,11 @@
       prompt += `- 嚴禁在你的回覆中替主控（${mcShortName}）寫出任何一句台詞（「」）、任何內心想法（*...*）、任何主動動作（例如：轉身離開、點頭、微笑、沉默不語、看向某人）或任何決定！\n`;
       prompt += `- 每當劇情推進到需要主控做出反應、回答問題或決定去留的時刻，你必須立刻停筆，把舞台交還給作者接寫，絕不可越俎代庖替主控接戲或收尾。\n\n`;
 
-      prompt += `【作品與世界觀】\n作品：《${proj.title}》\n背景：${proj.worldBackground}\n當前局勢：${proj.currentSituation}\n`;
+      prompt += `【作品與世界觀】\n作品：《${proj.title}》${proj.preference ? "（情感取向：" + proj.preference + "）" : ""}\n背景：${proj.worldBackground || ""}\n當前局勢：${proj.currentSituation || ""}\n`;
 
-      if (proj.userNotes) {
-        prompt += `\n【置頂作者鐵律（必須100%遵守）】\n${proj.userNotes}\n`;
+      const activePinned = getActivePinnedNotesText(proj);
+      if (activePinned) {
+        prompt += `\n【置頂作者鐵律（必須100%遵守）】\n${activePinned}\n`;
       }
 
       if (starredEvents) {
@@ -3424,7 +4926,23 @@
       prompt += `\n【防串角核心指令 · 當前在場 NPC 角色名單（僅能由以下角色發言與行動）】\n`;
       if (presentNpcs.length > 0) {
         presentNpcs.forEach(npc => {
-          prompt += `● ${npc.name}（${npc.title}，${npc.ageHeight}）\n  - 外貌：${npc.appearance}\n  - 性格：${npc.personality}\n  - 說話口吻：${npc.speechStyle}\n  - 態度與秘密：${npc.secret}\n`;
+          const ageH = [npc.age, npc.height].filter(Boolean).join(" / ") || npc.ageHeight || "";
+          prompt += `● ${npc.name}（${npc.title || "未設定頭銜"}${ageH ? "，" + ageH : ""}）\n`;
+          if (npc.appearance) prompt += `  - 外貌：${npc.appearance}\n`;
+          if (npc.clothing) prompt += `  - 衣著習慣：${npc.clothing}\n`;
+          if (npc.personality) prompt += `  - 性格：${npc.personality}\n`;
+          if (npc.principles) prompt += `  - 行為準則：${npc.principles}\n`;
+          if (npc.speechStyle) prompt += `  - 說話口吻：${npc.speechStyle}\n`;
+          if (npc.likesDislikes) prompt += `  - 喜好與厭惡：${npc.likesDislikes}\n`;
+          if (npc.skillsWeakness) prompt += `  - 擅長與不擅長：${npc.skillsWeakness}\n`;
+          if (npc.memorable) prompt += `  - 記憶點：${npc.memorable}\n`;
+          if (npc.attitude) prompt += `  - 對主控態度：${npc.attitude}\n`;
+          if (npc.secret) prompt += `  - 隱藏秘密：${npc.secret}\n`;
+          if (Array.isArray(npc.specialFields)) {
+            npc.specialFields.forEach(sf => {
+              if (sf.topic || sf.desc) prompt += `  - ${sf.topic || "特殊設定"}：${sf.desc || ""}\n`;
+            });
+          }
         });
       } else {
         prompt += `目前場上無其他主要 NPC 角色（僅描寫周遭環境變化、侍從動靜或信件線索，依然不可替主控寫出任何台詞或動作）。\n`;
@@ -3918,6 +5436,1491 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+
+    /* =========================================================
+       新增：雙軌入口、3步驟建立作品精靈、隨機姓名、特殊模板、分級筆記
+       ========================================================= */
+    let selectedCreateChoice = "project";
+    let wizardStep = 1;
+    let studioNoteFilter = "全部";
+    let wizNoteFilter = "全部";
+    let expandedWizCharIdx = -1;
+
+    let wizardDraft = createEmptyWizardDraft();
+
+    function createEmptyWizardDraft() {
+      return {
+        coverUrl: "",
+        title: "",
+        intro: "",
+        preference: "",
+        selectedTags: [],
+        worldBg: "",
+        openingScene: "",
+        characters: [],
+        notes: []
+      };
+    }
+
+    function selectCreateChoice(type) {
+      selectedCreateChoice = type;
+      document.getElementById("choiceCardProject").classList.toggle("selected", type === "project");
+      document.getElementById("choiceCardChar").classList.toggle("selected", type === "character");
+    }
+
+    function confirmCreateChoice() {
+      closeModal("createChoiceModal");
+      if (selectedCreateChoice === "character") {
+        openCharacterModal(null);
+      } else {
+        openProjectWizard();
+      }
+    }
+
+    function openProjectWizard() {
+      const savedDraft = localStorage.getItem("mozhu_project_wizard_draft");
+      if (savedDraft) {
+        try {
+          wizardDraft = { ...createEmptyWizardDraft(), ...JSON.parse(savedDraft) };
+        } catch (_) {
+          wizardDraft = createEmptyWizardDraft();
+        }
+      } else {
+        wizardDraft = createEmptyWizardDraft();
+      }
+      populateWizardFromDraft();
+      goWizardStep(1);
+      document.getElementById("projectWizard").classList.add("open");
+    }
+
+    function closeProjectWizard() {
+      syncWizardInputsToDraft();
+      localStorage.setItem("mozhu_project_wizard_draft", JSON.stringify(wizardDraft));
+      document.getElementById("projectWizard").classList.remove("open");
+    }
+
+    function saveWizardDraftManual() {
+      syncWizardInputsToDraft();
+      localStorage.setItem("mozhu_project_wizard_draft", JSON.stringify(wizardDraft));
+      alert("草稿已暫存！下次打開可繼續填寫。");
+    }
+
+    function resetWizardDraft() {
+      if (!confirm("確定要重設並清空目前建立作品精靈的所有草稿內容嗎？")) return;
+      wizardDraft = createEmptyWizardDraft();
+      localStorage.removeItem("mozhu_project_wizard_draft");
+      resetWizCharForm();
+      populateWizardFromDraft();
+      goWizardStep(1);
+    }
+
+    function syncWizardInputsToDraft() {
+      wizardDraft.coverUrl = document.getElementById("wizCoverUrl").value.trim();
+      wizardDraft.title = document.getElementById("wizTitle").value.trim();
+      wizardDraft.intro = document.getElementById("wizIntro").value.trim();
+      wizardDraft.worldBg = document.getElementById("wizWorldBg").value.trim();
+      wizardDraft.openingScene = document.getElementById("wizOpeningScene").value.trim();
+    }
+
+    function populateWizardFromDraft() {
+      document.getElementById("wizCoverUrl").value = wizardDraft.coverUrl || "";
+      document.getElementById("wizTitle").value = wizardDraft.title || "";
+      document.getElementById("wizIntro").value = wizardDraft.intro || "";
+      document.getElementById("wizWorldBg").value = wizardDraft.worldBg || "";
+      document.getElementById("wizOpeningScene").value = wizardDraft.openingScene || "";
+      previewWizardCover();
+
+      document.querySelectorAll("#wizPrefPills .pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.pref === wizardDraft.preference);
+      });
+
+      renderWizardTagAccordions();
+      renderWizardCharList();
+      renderNoteCategorySelects();
+      renderWizardNotes();
+    }
+
+    function goWizardStep(step) {
+      syncWizardInputsToDraft();
+      wizardStep = step;
+      document.querySelectorAll(".wizard-step-tab").forEach(t => {
+        t.classList.toggle("active", Number(t.dataset.wstep) === step);
+      });
+      document.querySelectorAll(".wizard-step-panel").forEach((p, i) => {
+        p.classList.toggle("active", i + 1 === step);
+      });
+      document.getElementById("wizPrevBtn").disabled = step <= 1;
+      document.getElementById("wizNextBtn").style.display = step < 4 ? "inline-flex" : "none";
+      document.getElementById("wizFinishBtn").style.display = step === 4 ? "inline-flex" : "none";
+      renderNoteCategorySelects();
+    }
+
+    function stepWizardDelta(delta) {
+      const target = wizardStep + delta;
+      if (target >= 1 && target <= 4) goWizardStep(target);
+    }
+
+    /* 封面圖片（不強制） */
+    function handleWizardCoverUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const compressed = await compressImageDataUrl(e.target.result, 360, 480, 0.82);
+        document.getElementById("wizCoverUrl").value = compressed;
+        previewWizardCover();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewWizardCover() {
+      const url = document.getElementById("wizCoverUrl").value.trim();
+      const img = document.getElementById("wizCoverPreview");
+      const ph = document.getElementById("wizCoverPlaceholder");
+      if (url) {
+        img.src = url;
+        img.style.display = "block";
+        ph.style.display = "none";
+      } else {
+        img.style.display = "none";
+        ph.style.display = "flex";
+        ph.textContent = (document.getElementById("wizTitle").value.trim() || "封").slice(0, 1);
+      }
+    }
+
+    function clearWizardCover() {
+      document.getElementById("wizCoverUrl").value = "";
+      previewWizardCover();
+    }
+
+    async function generateWizardCoverAI() {
+      const btn = document.getElementById("wizGenCoverBtn");
+      const title = document.getElementById("wizTitle").value.trim() || "奇幻小說";
+      const intro = document.getElementById("wizIntro").value.trim();
+      const tags = (wizardDraft.selectedTags || []).join(", ");
+      btn.disabled = true;
+      btn.textContent = "🎨 繪製中...";
+      try {
+        const prompt = `High quality light novel book cover illustration, aesthetic anime/manhwa painterly style, atmospheric lighting, no text or watermark. Theme: ${title}. Tags: ${tags}. Story: ${intro.slice(0, 260)}`;
+        const raw = await generateImageWithGemini(prompt, "3:4");
+        if (raw) {
+          const compressed = await compressImageDataUrl(raw, 360, 480, 0.84);
+          document.getElementById("wizCoverUrl").value = compressed;
+          previewWizardCover();
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🎨 AI 生成封面";
+      }
+    }
+
+    /* 偏好與手風琴分類標籤管理 */
+    function toggleWizPref(btn) {
+      const pref = btn.dataset.pref;
+      wizardDraft.preference = wizardDraft.preference === pref ? "" : pref;
+      document.querySelectorAll("#wizPrefPills .pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.pref === wizardDraft.preference);
+      });
+    }
+
+    function renderWizardTagAccordions() {
+      const wrap = document.getElementById("wizTagAccordions");
+      const catSel = document.getElementById("wizNewTagCategory");
+      if (!wrap) return;
+
+      const lib = window.appState.tagLibrary || {};
+      const cats = Object.keys(lib);
+      const prevCat = catSel.value;
+      catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (cats.includes(prevCat)) catSel.value = prevCat;
+
+      wrap.innerHTML = "";
+      cats.forEach((cat, idx) => {
+        const group = document.createElement("div");
+        group.className = `accordion-group ${idx === 0 ? "open" : ""}`;
+        const tags = lib[cat] || [];
+        const selectedCount = tags.filter(t => wizardDraft.selectedTags.includes(t)).length;
+
+        const chipsHtml = tags.map(t => {
+          const isSel = wizardDraft.selectedTags.includes(t);
+          return `
+            <span class="selectable-tag ${isSel ? "selected" : ""}" onclick="toggleWizardTag('${escapeHtml(t).replace(/'/g, "\\'")}')">
+              <span>#${escapeHtml(t)}</span>
+              <span class="tag-mini-op" title="重新命名此標籤" onclick="event.stopPropagation(); renameLibraryTag('${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(t).replace(/'/g, "\\'")}')">✎</span>
+              <span class="tag-mini-op" title="刪除此標籤" onclick="event.stopPropagation(); deleteLibraryTag('${escapeHtml(cat).replace(/'/g, "\\'")}', '${escapeHtml(t).replace(/'/g, "\\'")}')">✕</span>
+            </span>
+          `;
+        }).join("");
+
+        group.innerHTML = `
+          <button type="button" class="accordion-header" onclick="this.parentElement.classList.toggle('open')">
+            <span>${escapeHtml(cat)} ${selectedCount > 0 ? `<span class="tag">已選 ${selectedCount}</span>` : ""}</span>
+            <span>⌄</span>
+          </button>
+          <div class="accordion-body">
+            <div class="tag-chip-wrap">${chipsHtml || '<span class="hint-text">此分類目前沒有標籤</span>'}</div>
+          </div>
+        `;
+        wrap.appendChild(group);
+      });
+
+      document.getElementById("wizSelectedTagCount").textContent = `已選 ${wizardDraft.selectedTags.length} 個標籤`;
+    }
+
+    function toggleWizardTag(tag) {
+      if (wizardDraft.selectedTags.includes(tag)) {
+        wizardDraft.selectedTags = wizardDraft.selectedTags.filter(t => t !== tag);
+      } else {
+        wizardDraft.selectedTags.push(tag);
+      }
+      renderWizardTagAccordions();
+    }
+
+    function addCustomTagToLibrary() {
+      const cat = document.getElementById("wizNewTagCategory").value || "類型 / 世界觀";
+      const input = document.getElementById("wizNewTagInput");
+      const val = input.value.trim().replace(/^#/, "");
+      if (!val) return;
+      if (!window.appState.tagLibrary[cat]) window.appState.tagLibrary[cat] = [];
+      if (!window.appState.tagLibrary[cat].includes(val)) {
+        window.appState.tagLibrary[cat].push(val);
+      }
+      if (!wizardDraft.selectedTags.includes(val)) {
+        wizardDraft.selectedTags.push(val);
+      }
+      input.value = "";
+      saveLocalState(false);
+      renderWizardTagAccordions();
+    }
+
+    function renameLibraryTag(cat, oldName) {
+      const newName = prompt("修改標籤名稱：", oldName);
+      if (!newName || !newName.trim() || newName.trim() === oldName) return;
+      const clean = newName.trim().replace(/^#/, "");
+      const arr = window.appState.tagLibrary[cat] || [];
+      const i = arr.indexOf(oldName);
+      if (i !== -1) arr[i] = clean;
+      wizardDraft.selectedTags = wizardDraft.selectedTags.map(t => (t === oldName ? clean : t));
+      saveLocalState(false);
+      renderWizardTagAccordions();
+    }
+
+    function deleteLibraryTag(cat, tagName) {
+      if (!confirm(`確定刪除標籤「#${tagName}」？`)) return;
+      window.appState.tagLibrary[cat] = (window.appState.tagLibrary[cat] || []).filter(t => t !== tagName);
+      wizardDraft.selectedTags = wizardDraft.selectedTags.filter(t => t !== tagName);
+      saveLocalState(false);
+      renderWizardTagAccordions();
+    }
+
+    /* 隨機角色姓名生成器 */
+    const NAME_POOLS = {
+      western: {
+        first: ["雷恩", "賽德里克", "卡西爾", "亞歷山大", "盧西安", "伊凡", "克里斯", "奧利佛", "埃德溫", "莉莉絲", "莉潔", "賽琳娜", "艾薇", "奧黛麗", "維奧拉", "海倫娜", "克萊兒", "伊芙琳"],
+        last: ["馮·埃爾哈特", "羅賽爾", "維爾蒙特", "卡文迪許", "克勞斯", "蘭開斯特", "西爾維婭", "德·洛林", "布蘭卡", "阿斯特拉"]
+      },
+      eastern: {
+        last: ["沈", "顧", "陸", "蕭", "謝", "傅", "江", "蘇", "林", "溫", "楚", "裴", "白", "墨", "南宮", "慕容"],
+        first: ["清晏", "知行", "辭鏡", "懷璧", "晚星", "雲歸", "折月", "硯白", "疏影", "景行", "明月", "念初", "燼雪", "長風", "若蘭", "千秋"]
+      },
+      fantasy: {
+        names: ["燼羽", "星淵", "霜落", "零音", "夜闌", "蒼月", "璃光", "緋語", "厄里斯", "奧菲利亞", "塞拉斯", "洛蘭", "米凱爾", "伊澤爾", "卡厄斯", "薇爾莉特", "銀燼", "雪萊"]
+      }
+    };
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function fillRandomName(inputId, styleSelectId) {
+      const style = document.getElementById(styleSelectId).value;
+      let result = "";
+      if (style === "western") {
+        result = pickRandom(NAME_POOLS.western.first) + "·" + pickRandom(NAME_POOLS.western.last);
+      } else if (style === "eastern") {
+        result = pickRandom(NAME_POOLS.eastern.last) + pickRandom(NAME_POOLS.eastern.first);
+      } else {
+        result = pickRandom(NAME_POOLS.fantasy.names);
+      }
+      document.getElementById(inputId).value = result;
+    }
+
+    /* 一鍵套用角色基礎模板 & 特殊欄位 */
+    function applyCharTemplateToForm(prefix) {
+      const appId = prefix === "wiz" ? "wizCharAppearance" : "charAppearance";
+      const clothId = prefix === "wiz" ? "wizCharClothing" : "charClothing";
+      const likesId = prefix === "wiz" ? "wizCharLikesDislikes" : "charLikesDislikes";
+      const skillId = prefix === "wiz" ? "wizCharSkillsWeakness" : "charSkillsWeakness";
+
+      const appEl = document.getElementById(appId);
+      const clothEl = document.getElementById(clothId);
+      const likesEl = document.getElementById(likesId);
+      const skillEl = document.getElementById(skillId);
+
+      if (!appEl.value.trim()) {
+        appEl.value = "頭髮：\n雙眼：\n五官：\n身材：\n給人的感覺：";
+      }
+      if (!clothEl.value.trim()) {
+        clothEl.value = "常穿的衣服種類：\n色系：\n風格：\n特殊備註：";
+      }
+      if (!likesEl.value.trim()) {
+        likesEl.value = "喜好：\n厭惡：";
+      }
+      if (!skillEl.value.trim()) {
+        skillEl.value = "擅長：\n不擅長：";
+      }
+    }
+
+    function toggleSpecialSection(prefix) {
+      const checked = document.getElementById(`${prefix}HasSpecial`).checked;
+      document.getElementById(`${prefix}SpecialWrap`).style.display = checked ? "block" : "none";
+      if (checked && document.getElementById(`${prefix}SpecialList`).children.length === 0) {
+        addSpecialFieldRow(prefix);
+      }
+    }
+
+    function addSpecialFieldRow(prefix, topic = "", desc = "") {
+      const list = document.getElementById(`${prefix}SpecialList`);
+      const row = document.createElement("div");
+      row.className = "special-field-row";
+      row.innerHTML = `
+        <input type="text" class="sp-topic" placeholder="主題（ex. 實際年齡）" value="${escapeHtml(topic)}" />
+        <input type="text" class="sp-desc" placeholder="描述（ex. 300歲）" value="${escapeHtml(desc)}" />
+        <button type="button" class="btn-sm" onclick="this.parentElement.remove()">✕</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function collectSpecialFields(prefix) {
+      const rows = document.querySelectorAll(`#${prefix}SpecialList .special-field-row`);
+      const result = [];
+      rows.forEach(r => {
+        const topic = r.querySelector(".sp-topic").value.trim();
+        const desc = r.querySelector(".sp-desc").value.trim();
+        if (topic || desc) result.push({ topic, desc });
+      });
+      return result;
+    }
+
+    /* 精靈步驟 2：左右雙欄角色工作台 CRUD */
+    function resetWizCharForm() {
+      document.getElementById("wizCharEditIdx").value = "";
+      document.getElementById("wizCharFormTitle").textContent = "新增角色設定卡";
+      document.getElementById("wizSaveCharBtn").textContent = "＋ 加入右側角色清單";
+      document.getElementById("wizCharName").value = "";
+      document.getElementById("wizCharRoleType").value = "mc";
+      document.getElementById("wizCharTitle").value = "";
+      document.getElementById("wizCharAge").value = "";
+      document.getElementById("wizCharHeight").value = "";
+      document.getElementById("wizCharAppearance").value = "";
+      document.getElementById("wizCharClothing").value = "";
+      document.getElementById("wizCharPersonality").value = "";
+      document.getElementById("wizCharPrinciples").value = "";
+      document.getElementById("wizCharSpeechStyle").value = "";
+      document.getElementById("wizCharLikesDislikes").value = "";
+      document.getElementById("wizCharSkillsWeakness").value = "";
+      document.getElementById("wizCharMemorable").value = "";
+      document.getElementById("wizCharAttitude").value = "";
+      document.getElementById("wizCharSecret").value = "";
+      document.getElementById("wizCharHasSpecial").checked = false;
+      document.getElementById("wizCharSpecialWrap").style.display = "none";
+      document.getElementById("wizCharSpecialList").innerHTML = "";
+    }
+
+    function saveCharToWizardDraft() {
+      const name = document.getElementById("wizCharName").value.trim();
+      if (!name) {
+        alert("請先填寫或隨機生成角色姓名！");
+        return;
+      }
+      const age = document.getElementById("wizCharAge").value.trim();
+      const height = document.getElementById("wizCharHeight").value.trim();
+      const hasSpecial = document.getElementById("wizCharHasSpecial").checked;
+
+      const card = {
+        id: "char_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+        roleType: document.getElementById("wizCharRoleType").value,
+        name,
+        title: document.getElementById("wizCharTitle").value.trim(),
+        age,
+        height,
+        ageHeight: [age, height].filter(Boolean).join(" / "),
+        avatarUrl: "",
+        appearance: document.getElementById("wizCharAppearance").value.trim(),
+        clothing: document.getElementById("wizCharClothing").value.trim(),
+        personality: document.getElementById("wizCharPersonality").value.trim(),
+        principles: document.getElementById("wizCharPrinciples").value.trim(),
+        speechStyle: document.getElementById("wizCharSpeechStyle").value.trim(),
+        likesDislikes: document.getElementById("wizCharLikesDislikes").value.trim(),
+        skillsWeakness: document.getElementById("wizCharSkillsWeakness").value.trim(),
+        memorable: document.getElementById("wizCharMemorable").value.trim(),
+        attitude: document.getElementById("wizCharAttitude").value.trim(),
+        secret: document.getElementById("wizCharSecret").value.trim(),
+        specialFields: hasSpecial ? collectSpecialFields("wizChar") : []
+      };
+
+      const editIdxStr = document.getElementById("wizCharEditIdx").value;
+      if (editIdxStr !== "") {
+        const idx = Number(editIdxStr);
+        card.id = wizardDraft.characters[idx]?.id || card.id;
+        wizardDraft.characters[idx] = card;
+      } else {
+        wizardDraft.characters.push(card);
+      }
+      resetWizCharForm();
+      renderWizardCharList();
+    }
+
+    function loadWizCharForEdit(idx) {
+      const c = wizardDraft.characters[idx];
+      if (!c) return;
+      document.getElementById("wizCharEditIdx").value = String(idx);
+      document.getElementById("wizCharFormTitle").textContent = `編輯角色：${c.name}`;
+      document.getElementById("wizSaveCharBtn").textContent = "💾 更新此角色卡";
+      document.getElementById("wizCharName").value = c.name || "";
+      document.getElementById("wizCharRoleType").value = c.roleType || "male_lead";
+      document.getElementById("wizCharTitle").value = c.title || "";
+      document.getElementById("wizCharAge").value = c.age || "";
+      document.getElementById("wizCharHeight").value = c.height || "";
+      document.getElementById("wizCharAppearance").value = c.appearance || "";
+      document.getElementById("wizCharClothing").value = c.clothing || "";
+      document.getElementById("wizCharPersonality").value = c.personality || "";
+      document.getElementById("wizCharPrinciples").value = c.principles || "";
+      document.getElementById("wizCharSpeechStyle").value = c.speechStyle || "";
+      document.getElementById("wizCharLikesDislikes").value = c.likesDislikes || "";
+      document.getElementById("wizCharSkillsWeakness").value = c.skillsWeakness || "";
+      document.getElementById("wizCharMemorable").value = c.memorable || "";
+      document.getElementById("wizCharAttitude").value = c.attitude || "";
+      document.getElementById("wizCharSecret").value = c.secret || "";
+
+      const sf = Array.isArray(c.specialFields) ? c.specialFields : [];
+      document.getElementById("wizCharHasSpecial").checked = sf.length > 0;
+      document.getElementById("wizCharSpecialWrap").style.display = sf.length > 0 ? "block" : "none";
+      document.getElementById("wizCharSpecialList").innerHTML = "";
+      sf.forEach(item => addSpecialFieldRow("wizChar", item.topic, item.desc));
+    }
+
+    function deleteWizChar(idx) {
+      if (!confirm("確定從清單移除此角色？")) return;
+      wizardDraft.characters.splice(idx, 1);
+      if (expandedWizCharIdx === idx) expandedWizCharIdx = -1;
+      renderWizardCharList();
+    }
+
+    function renderWizardCharList() {
+      const container = document.getElementById("wizCharListContainer");
+      const countEl = document.getElementById("wizCharCount");
+      if (!container) return;
+      countEl.textContent = wizardDraft.characters.length;
+
+      if (wizardDraft.characters.length === 0) {
+        container.innerHTML = `<p class="hint-text">尚未加入角色，請在左側填寫並點擊「＋ 加入右側角色清單」。</p>`;
+        return;
+      }
+
+      const roleMap = {
+        mc: "主控", male_lead: "男主角", female_lead: "女主角",
+        ensemble: "群像", sub: "配角", villain: "反派", main: "主要角色"
+      };
+
+      container.innerHTML = "";
+      wizardDraft.characters.forEach((c, idx) => {
+        const div = document.createElement("div");
+        div.className = `mini-char-card ${expandedWizCharIdx === idx ? "expanded" : ""}`;
+        div.onclick = () => {
+          expandedWizCharIdx = expandedWizCharIdx === idx ? -1 : idx;
+          renderWizardCharList();
+        };
+
+        const spHtml = Array.isArray(c.specialFields) && c.specialFields.length > 0
+          ? c.specialFields.map(s => `<div><strong>${escapeHtml(s.topic)}：</strong>${escapeHtml(s.desc)}</div>`).join("")
+          : "";
+
+        div.innerHTML = `
+          <div class="mini-char-card-head">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="char-avatar-lg" style="width:36px; height:36px; font-size:0.9rem;">${escapeHtml(c.name.slice(0, 1))}</div>
+              <div>
+                <strong>${escapeHtml(c.name)}</strong>
+                <div class="hint-text">${escapeHtml(c.title || "未設定頭銜")}</div>
+              </div>
+            </div>
+            <span class="role-pill">${roleMap[c.roleType] || "角色"}</span>
+          </div>
+          <div class="mini-char-details">
+            ${(c.age || c.height) ? `<div><strong>年齡／身高：</strong>${escapeHtml([c.age, c.height].filter(Boolean).join(" ／ "))}</div>` : ""}
+            ${c.appearance ? `<div><strong>外貌：</strong>${escapeHtml(c.appearance)}</div>` : ""}
+            ${c.clothing ? `<div><strong>衣著：</strong>${escapeHtml(c.clothing)}</div>` : ""}
+            ${c.personality ? `<div><strong>性格：</strong>${escapeHtml(c.personality)}</div>` : ""}
+            ${c.principles ? `<div><strong>行為準則：</strong>${escapeHtml(c.principles)}</div>` : ""}
+            ${c.speechStyle ? `<div><strong>說話口吻：</strong>${escapeHtml(c.speechStyle)}</div>` : ""}
+            ${c.likesDislikes ? `<div><strong>喜好與厭惡：</strong>${escapeHtml(c.likesDislikes)}</div>` : ""}
+            ${c.skillsWeakness ? `<div><strong>擅長與不擅長：</strong>${escapeHtml(c.skillsWeakness)}</div>` : ""}
+            ${c.memorable ? `<div><strong>記憶點：</strong>${escapeHtml(c.memorable)}</div>` : ""}
+            ${c.attitude ? `<div><strong>對主控態度：</strong>${escapeHtml(c.attitude)}</div>` : ""}
+            ${c.secret ? `<div><strong>秘密：</strong>${escapeHtml(c.secret)}</div>` : ""}
+            ${spHtml}
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <button type="button" class="btn-sm" onclick="event.stopPropagation(); loadWizCharForEdit(${idx})">✏️ 載入左側編輯</button>
+              <button type="button" class="btn-sm" style="color:#c83e4d;" onclick="event.stopPropagation(); deleteWizChar(${idx})">🗑️ 移除</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    /* 自動關鍵字萃取與分級筆記管理 */
+    function extractAutoKeywords(text, characters = []) {
+      const found = new Set();
+      // 1. 優先比對已知角色名稱與簡稱
+      (characters || []).forEach(c => {
+        if (!c.name) return;
+        const full = c.name.trim();
+        const short = full.split(/[·・]/)[0];
+        if (text.includes(full)) found.add(full);
+        else if (short && short.length >= 2 && text.includes(short)) found.add(short);
+      });
+
+      // 2. 提取書名號、引號、括號內的專有名詞
+      const quoted = text.match(/[「『《【]([^」』》】]{2,10})[」』》】]/g) || [];
+      quoted.forEach(m => found.add(m.slice(1, -1).trim()));
+
+      // 3. 切分中文短片語，過濾常見虛詞並保留較具辨識度的詞條
+      const stopWords = new Set(["因為", "所以", "但是", "然而", "如果", "已經", "目前", "這裡", "那裡", "這個", "那個", "一個", "自己", "他們", "她們", "我們", "沒有", "可以", "應該", "之後", "之前", "時候", "非常", "特別", "所有", "關於", "成為"]);
+      const segments = text.replace(/[「」『』《》【】（）()，。！？：；、,.!?:;\s\n]+/g, "|").split("|");
+      segments.forEach(seg => {
+        const s = seg.trim();
+        if (s.length >= 2 && s.length <= 6 && !stopWords.has(s)) {
+          found.add(s);
+        }
+      });
+
+      return Array.from(found).slice(0, 6);
+    }
+
+    function renderNoteCategorySelects() {
+      const cats = window.appState.noteCategories || ["核心設定", "世界觀", "能力分級", "核心故事線", "角色支線"];
+      const sel = document.getElementById("wizNoteCategory");
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        if (cats.includes(prev)) sel.value = prev;
+      }
+    }
+
+    const NOTION_COLOR_PRESETS = [
+      { id: "gray",   hex: "#9B9A97", label: "灰" },
+      { id: "purple", hex: "#A774E8", label: "紫" },
+      { id: "amber",  hex: "#DFAB01", label: "黃" },
+      { id: "red",    hex: "#EB5757", label: "紅" },
+      { id: "blue",   hex: "#4DA3E0", label: "藍" },
+      { id: "green",  hex: "#4DAB7B", label: "綠" },
+      { id: "pink",   hex: "#E255A1", label: "粉" },
+      { id: "brown",  hex: "#BA856F", label: "褐" }
+    ];
+    let selectedNewCatColor = "blue";
+
+    function getCatColor(catName) {
+      const map = window.appState.noteCatColors || {};
+      return map[catName] || "gray";
+    }
+
+    function renderNotionCatBadge(catName) {
+      const color = getCatColor(catName);
+      return `<span class="notion-pill nc-${escapeHtml(color)}"><span class="notion-dot"></span>${escapeHtml(catName || "核心設定")}</span>`;
+    }
+
+    function manageNoteCategories() {
+      renderNewCatColorSwatches();
+      renderNoteCategoryManagerList();
+      openModal("noteCategoryModal");
+    }
+
+    function renderNewCatColorSwatches() {
+      const wrap = document.getElementById("newCatColorSwatches");
+      if (!wrap) return;
+      wrap.innerHTML = NOTION_COLOR_PRESETS.map(p => `
+        <button type="button" class="color-swatch-btn ${selectedNewCatColor === p.id ? "active" : ""}"
+          style="background:${p.hex};" title="${p.label}"
+          onclick="selectedNewCatColor='${p.id}'; renderNewCatColorSwatches();"></button>
+      `).join("");
+    }
+
+    function addNoteCategoryItem() {
+      const input = document.getElementById("newCatNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (!Array.isArray(window.appState.noteCategories)) window.appState.noteCategories = [];
+      if (!window.appState.noteCatColors) window.appState.noteCatColors = {};
+      if (window.appState.noteCategories.includes(name)) {
+        alert("已經有這個分類囉！");
+        return;
+      }
+      window.appState.noteCategories.push(name);
+      window.appState.noteCatColors[name] = selectedNewCatColor;
+      input.value = "";
+      refreshAllCategoryViews();
+    }
+
+    function renameNoteCategoryItem(oldName, newNameRaw) {
+      const newName = (newNameRaw || "").trim();
+      if (!newName || newName === oldName) {
+        renderNoteCategoryManagerList();
+        return;
+      }
+      const cats = window.appState.noteCategories || [];
+      if (cats.includes(newName)) {
+        alert("已有相同名稱的分類！");
+        renderNoteCategoryManagerList();
+        return;
+      }
+      const idx = cats.indexOf(oldName);
+      if (idx !== -1) cats[idx] = newName;
+      if (!window.appState.noteCatColors) window.appState.noteCatColors = {};
+      window.appState.noteCatColors[newName] = window.appState.noteCatColors[oldName] || "gray";
+      delete window.appState.noteCatColors[oldName];
+
+      (window.appState.projects || []).forEach(p => {
+        (p.lorebook || []).forEach(n => {
+          if (n.category === oldName) n.category = newName;
+        });
+      });
+      (wizardDraft.notes || []).forEach(n => {
+        if (n.category === oldName) n.category = newName;
+      });
+      if (studioNoteFilter === oldName) studioNoteFilter = newName;
+      if (wizNoteFilter === oldName) wizNoteFilter = newName;
+      refreshAllCategoryViews();
+    }
+
+    function setNoteCategoryColor(catName, colorId) {
+      if (!window.appState.noteCatColors) window.appState.noteCatColors = {};
+      window.appState.noteCatColors[catName] = colorId;
+      refreshAllCategoryViews();
+    }
+
+    function deleteNoteCategoryItem(catName) {
+      const cats = window.appState.noteCategories || [];
+      if (cats.length <= 1) {
+        alert("至少需要保留一個分類喔！");
+        return;
+      }
+      if (!confirm(`確定刪除分類「${catName}」？（原本屬於此分類的筆記將保留，並自動歸類至第一個分類）`)) return;
+      window.appState.noteCategories = cats.filter(c => c !== catName);
+      const fallback = window.appState.noteCategories[0];
+      (window.appState.projects || []).forEach(p => {
+        (p.lorebook || []).forEach(n => {
+          if (n.category === catName) n.category = fallback;
+        });
+      });
+      (wizardDraft.notes || []).forEach(n => {
+        if (n.category === catName) n.category = fallback;
+      });
+      if (studioNoteFilter === catName) studioNoteFilter = "全部";
+      if (wizNoteFilter === catName) wizNoteFilter = "全部";
+      refreshAllCategoryViews();
+    }
+
+    function refreshAllCategoryViews() {
+      saveLocalState(true);
+      renderNoteCategoryManagerList();
+      renderNoteCategorySelects();
+      renderWizardNotes();
+      renderStudio();
+    }
+
+    function renderNoteCategoryManagerList() {
+      const list = document.getElementById("noteCategoryManagerList");
+      if (!list) return;
+      const cats = window.appState.noteCategories || [];
+      list.innerHTML = cats.map((cat) => {
+        const curColor = getCatColor(cat);
+        const safeCat = escapeHtml(cat).replace(/'/g, "\\'");
+        const swatches = NOTION_COLOR_PRESETS.map(p => `
+          <button type="button" class="color-swatch-btn ${curColor === p.id ? "active" : ""}"
+            style="background:${p.hex}; width:15px; height:15px;" title="${p.label}"
+            onclick="setNoteCategoryColor('${safeCat}', '${p.id}')"></button>
+        `).join("");
+        return `
+          <div class="cat-manager-row">
+            <span class="notion-pill nc-${escapeHtml(curColor)}" style="padding:3px 7px;">
+              <span class="notion-dot"></span>
+            </span>
+            <input type="text" value="${escapeHtml(cat)}"
+              onblur="renameNoteCategoryItem('${safeCat}', this.value)"
+              onkeydown="if(event.key==='Enter'){this.blur();}" />
+            <div class="color-swatch-row">${swatches}</div>
+            <button type="button" class="btn-sm" style="color:#c83e4d; border:none; padding:2px 6px;" title="刪除此分類" onclick="deleteNoteCategoryItem('${safeCat}')">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addNoteToWizardDraft() {
+      const category = document.getElementById("wizNoteCategory").value || "核心設定";
+      const title = document.getElementById("wizNoteTitle").value.trim() || "未命名筆記";
+      const content = document.getElementById("wizNoteContent").value.trim();
+      const starred = document.getElementById("wizNoteStarred").checked;
+      if (!content) {
+        alert("請先填寫筆記內容！");
+        return;
+      }
+      const autoKw = extractAutoKeywords(title + " " + content, wizardDraft.characters);
+      wizardDraft.notes.push({
+        id: "lore_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+        category,
+        title,
+        content,
+        keywords: autoKw.join(","),
+        starred,
+        enabled: true
+      });
+      document.getElementById("wizNoteTitle").value = "";
+      document.getElementById("wizNoteContent").value = "";
+      document.getElementById("wizNoteStarred").checked = false;
+      renderWizardNotes();
+    }
+
+    function renderWizardNotes() {
+      const filterBar = document.getElementById("wizNoteFilterBar");
+      const container = document.getElementById("wizNoteListContainer");
+      const countEl = document.getElementById("wizNoteCount");
+      if (!container || !filterBar) return;
+
+      countEl.textContent = wizardDraft.notes.length;
+      const cats = ["全部", ...(window.appState.noteCategories || [])];
+      filterBar.innerHTML = cats.map(c => {
+        const dotHtml = c === "全部" ? "" : `<span class="notion-dot" style="background:${(NOTION_COLOR_PRESETS.find(p => p.id === getCatColor(c)) || NOTION_COLOR_PRESETS[0]).hex};"></span>`;
+        return `<button type="button" class="cat-filter-pill ${wizNoteFilter === c ? "active" : ""}" onclick="wizNoteFilter='${escapeHtml(c).replace(/'/g, "\\'")}'; renderWizardNotes();">${dotHtml}${escapeHtml(c)}</button>`;
+      }).join("");
+
+      const filtered = wizardDraft.notes
+        .map((n, i) => ({ n, i }))
+        .filter(({ n }) => wizNoteFilter === "全部" || n.category === wizNoteFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="hint-text">此分類目前沒有筆記。</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ n, i }) => {
+        const kwPills = (n.keywords || "").split(/[,，]/).map(k => k.trim()).filter(Boolean)
+          .map(k => `<span class="auto-kw-pill">#${escapeHtml(k)}</span>`).join("");
+        return `
+          <div class="chapter-item ${n.starred ? "starred-lore" : ""} ${n.enabled === false ? "note-card-disabled" : ""}">
+            <div class="chapter-item-header">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                ${renderNotionCatBadge(n.category || "核心設定")}
+                <strong>${n.starred ? "★ " : ""}${escapeHtml(n.title || "筆記")}</strong>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-sm ${n.starred ? "btn-solid" : ""}" onclick="wizardDraft.notes[${i}].starred=!wizardDraft.notes[${i}].starred; renderWizardNotes();">${n.starred ? "★ 常駐" : "☆ 星號"}</button>
+                <button type="button" class="btn-sm" onclick="wizardDraft.notes[${i}].enabled=(wizardDraft.notes[${i}].enabled===false?true:false); renderWizardNotes();">${n.enabled === false ? "已停用" : "啟用中"}</button>
+                <button type="button" class="btn-sm" onclick="wizardDraft.notes.splice(${i},1); renderWizardNotes();">🗑️</button>
+              </div>
+            </div>
+            <div class="chapter-summary" style="margin-bottom:0;">${escapeHtml(n.content)}</div>
+            ${kwPills ? `<div class="auto-kw-list"><span class="hint-text" style="margin-right:4px;">自動關鍵字：</span>${kwPills}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderStudioNotes(proj) {
+      const filterBar = document.getElementById("studioNoteFilterBar");
+      const loreList = document.getElementById("loreListContainer");
+      if (!loreList) return;
+
+      const cats = ["全部", ...(window.appState.noteCategories || [])];
+      if (filterBar) {
+        filterBar.innerHTML = cats.map(c => {
+          const dotHtml = c === "全部" ? "" : `<span class="notion-dot" style="background:${(NOTION_COLOR_PRESETS.find(p => p.id === getCatColor(c)) || NOTION_COLOR_PRESETS[0]).hex};"></span>`;
+          return `<button type="button" class="cat-filter-pill ${studioNoteFilter === c ? "active" : ""}" onclick="studioNoteFilter='${escapeHtml(c).replace(/'/g, "\\'")}'; renderStudio();">${dotHtml}${escapeHtml(c)}</button>`;
+        }).join("");
+      }
+
+      const items = (proj.lorebook || []).map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => studioNoteFilter === "全部" || (item.category || "核心設定") === studioNoteFilter);
+
+      loreList.innerHTML = "";
+      if (items.length === 0) {
+        loreList.innerHTML = `<p class="hint-text">此分類尚未建立筆記。</p>`;
+        return;
+      }
+
+      items.forEach(({ item, idx }) => {
+        const kwArr = (item.keywords || "").split(/[,，]/).map(k => k.trim()).filter(Boolean);
+        const kwHtml = kwArr.map(k => `<span class="auto-kw-pill">#${escapeHtml(k)}</span>`).join("");
+        const div = document.createElement("div");
+        div.className = `chapter-item ${item.starred ? "starred-lore" : ""} ${item.enabled === false ? "note-card-disabled" : ""}`;
+        div.innerHTML = `
+          <div class="chapter-item-header">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              ${renderNotionCatBadge(item.category || "核心設定")}
+              <strong>${item.starred ? "★ " : ""}${escapeHtml(item.title || (kwArr[0] || "筆記"))}</strong>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-sm ${item.starred ? "btn-solid" : ""}" onclick="toggleLoreStar(${idx})" title="標記星號後，此筆記無需關鍵字也會常駐置頂給 AI">${item.starred ? "★ 已標記常駐" : "☆ 標記星號"}</button>
+              <button class="btn-sm" onclick="toggleLoreEnabled(${idx})" title="停用時僅供自己閱讀，不傳給 AI">${item.enabled === false ? "已停用" : "啟用中"}</button>
+              <button class="btn-sm" onclick="editLoreEntry(${idx})">✏️ 編輯</button>
+              <button class="btn-sm" onclick="deleteLoreEntry(${idx})">🗑️ 刪除</button>
+            </div>
+          </div>
+          <div class="chapter-summary" style="margin-bottom:0;">${escapeHtml(item.content)}</div>
+          ${kwHtml ? `<div class="auto-kw-list"><span class="hint-text" style="margin-right:4px;">自動關鍵字：</span>${kwHtml}</div>` : ""}
+        `;
+        loreList.appendChild(div);
+      });
+    }
+
+    function finishCreateProjectWizard() {
+      syncWizardInputsToDraft();
+      if (!wizardDraft.title) {
+        alert("請在步驟 1 填寫「作品名稱」！");
+        goWizardStep(1);
+        return;
+      }
+
+      const opening = wizardDraft.openingScene || "夜色微涼，新的故事即將拉開序幕...";
+      const initialChars = wizardDraft.characters.length > 0 ? wizardDraft.characters : [{
+        id: "char_mc_" + Date.now(),
+        roleType: "mc",
+        name: "女主角（主控）",
+        title: "故事主角",
+        age: "",
+        height: "",
+        avatarUrl: "",
+        appearance: "",
+        clothing: "",
+        personality: "",
+        principles: "",
+        speechStyle: "",
+        likesDislikes: "",
+        skillsWeakness: "",
+        memorable: "",
+        attitude: "",
+        secret: "",
+        specialFields: []
+      }];
+
+      const newProj = {
+        id: "proj_" + Date.now(),
+        title: wizardDraft.title,
+        intro: wizardDraft.intro,
+        preference: wizardDraft.preference,
+        tags: [...wizardDraft.selectedTags],
+        coverUrl: wizardDraft.coverUrl || "",
+        worldBackground: wizardDraft.worldBg || "",
+        currentSituation: "",
+        openingScene: opening,
+        userNotes: "",
+        characters: initialChars,
+        lorebook: [...wizardDraft.notes],
+        timeline: [
+          { id: "tl_" + Date.now(), chapterRef: "第一章", timeLabel: "故事開端", text: "故事正式展開。", starred: true }
+        ],
+        relationships: [],
+        chapters: [
+          {
+            id: "ch_" + Date.now(),
+            order: 1,
+            title: "第一章　序幕",
+            branchName: "",
+            summary: wizardDraft.intro || "故事的開端。",
+            plotGoal: "",
+            goalDone: false,
+            activeCastIds: initialChars.filter(c => c.roleType !== "mc").slice(0, 3).map(c => c.id),
+            turns: [
+              {
+                id: "turn_" + Date.now(),
+                speakerType: "npc",
+                speakerLabel: "開場情境",
+                text: opening,
+                scene: { time: "序幕", location: "初始場景", attire: "" }
+              }
+            ]
+          }
+        ]
+      };
+
+      window.appState.projects.push(newProj);
+      window.appState.activeProjectId = newProj.id;
+      window.appState.activeChapterId = newProj.chapters[0].id;
+      localStorage.removeItem("mozhu_project_wizard_draft");
+      wizardDraft = createEmptyWizardDraft();
+
+      document.getElementById("projectWizard").classList.remove("open");
+      saveLocalState(true);
+      switchView("writing");
+    }
+
+
+    /* =========================================================
+       v14 新增：AI 自動整理時間線與關係、條列置頂筆記、角色定位管理、人物關係圖
+       ========================================================= */
+    let castRoleFilter = "全部";
+    let selectedRelNodeId = null;
+
+    /* 1. AI 自動整理時間線與角色關係脈絡（同步更新關係圖） */
+    async function autoOrganizeTimelineAndRelations() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      const allText = (proj.chapters || []).map(ch => {
+        const body = (ch.turns || []).map(t => t.text).join("\n");
+        return `【${ch.title}】\n${body}`;
+      }).join("\n\n").slice(-16000);
+
+      if (!allText.trim()) {
+        alert("目前章節還沒有足夠的正文內容可以整理喔！");
+        return;
+      }
+
+      const btn1 = document.getElementById("autoOrganizeTimelineBtn");
+      const btn2 = document.getElementById("autoOrganizeGraphBtn");
+      if (btn1) { btn1.disabled = true; btn1.textContent = "✨ 整理中..."; }
+      if (btn2) { btn2.disabled = true; btn2.textContent = "✨ 整理中..."; }
+
+      try {
+        const charNames = (proj.characters || []).map(c => `${c.id}:${c.name}(${c.title || ""})`).join("、");
+        const sys = `你是專業小說編輯。請根據提供的章節正文，客觀整理出「故事時間線」、「角色關係演變脈絡」以及「人物關係圖連線」。
+角色清單（格式為 id:姓名）：${charNames}
+請嚴格輸出 JSON 物件：
+{
+  "timeline": [
+    { "chapterRef": "第一章", "timeLabel": "時間點", "text": "精煉事件摘要（40字內）", "starred": false }
+  ],
+  "relationships": [
+    { "charName": "角色名（關係身分）", "status": "對主控與目前局勢的最新態度（35字內）" }
+  ],
+  "relationGraph": [
+    { "from": "角色id", "to": "角色id", "type": "bidirectional 或 oneway", "label": "4~10字簡短關係標籤" }
+  ]
+}`;
+        const raw = await callGeminiSimple(sys, [{ role: "user", parts: [{ text: allText }] }], true);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+
+        if (Array.isArray(parsed.timeline) && parsed.timeline.length > 0) {
+          proj.timeline = parsed.timeline.map((t, i) => ({
+            id: "tl_ai_" + Date.now() + "_" + i,
+            chapterRef: t.chapterRef || "主線",
+            timeLabel: t.timeLabel || "近期",
+            text: t.text || "",
+            starred: !!t.starred
+          }));
+        }
+        if (Array.isArray(parsed.relationships) && parsed.relationships.length > 0) {
+          proj.relationships = parsed.relationships.map(r => ({
+            charName: r.charName || "",
+            status: r.status || ""
+          }));
+        }
+        if (Array.isArray(parsed.relationGraph) && parsed.relationGraph.length > 0) {
+          const validIds = new Set((proj.characters || []).map(c => c.id));
+          const validEdges = parsed.relationGraph.filter(e => validIds.has(e.from) && validIds.has(e.to) && e.from !== e.to);
+          if (validEdges.length > 0) {
+            proj.relationGraph = validEdges.map((e, i) => ({
+              id: "rg_ai_" + Date.now() + "_" + i,
+              from: e.from,
+              to: e.to,
+              type: e.type === "oneway" ? "oneway" : "bidirectional",
+              label: e.label || "相識"
+            }));
+          }
+        }
+
+        saveLocalState(true);
+        renderOverviewPanels();
+        renderRelationGraph();
+        alert("✨ AI 已自動整理完成時間線、角色關係脈絡與人物關係圖！");
+      } catch (err) {
+        alert("AI 自動整理失敗：" + err.message);
+      } finally {
+        if (btn1) { btn1.disabled = false; btn1.textContent = "✨ AI 自動整理"; }
+        if (btn2) { btn2.disabled = false; btn2.textContent = "✨ AI 自動整理關係"; }
+      }
+    }
+
+    /* 2. 條列式置頂使用者筆記 + 核心設定無縫同步 */
+    function ensureUserNotesList(proj) {
+      if (!Array.isArray(proj.userNotesList)) {
+        const legacy = (proj.userNotes || "").trim();
+        proj.userNotesList = legacy
+          ? legacy.split(/\n+/).map(s => s.trim()).filter(Boolean).map((text, idx) => ({
+              id: "pn_" + Date.now() + "_" + idx,
+              text,
+              enabled: true
+            }))
+          : [];
+      }
+    }
+
+    function getActivePinnedNotesText(proj) {
+      ensureUserNotesList(proj);
+      return proj.userNotesList
+        .filter(n => n.enabled !== false && n.text.trim())
+        .map(n => "- " + n.text.trim())
+        .join("\n");
+    }
+
+    function renderPinnedNotesPanel(proj) {
+      if (!proj) return;
+      ensureUserNotesList(proj);
+      const listEl = document.getElementById("pinnedNotesList");
+      const syncWrap = document.getElementById("syncedCoreSettingsWrap");
+      if (!listEl) return;
+
+      if (proj.userNotesList.length === 0) {
+        listEl.innerHTML = `<p class="hint-text">尚未新增置頂鐵律，可在上方輸入框新增。</p>`;
+      } else {
+        listEl.innerHTML = proj.userNotesList.map((item, idx) => `
+          <div class="pinned-item ${item.enabled === false ? "disabled" : ""}">
+            <div style="font-size:0.9rem; margin-top:2px;">•</div>
+            <div class="pinned-item-text">${escapeHtml(item.text)}</div>
+            <div class="pinned-item-actions">
+              <button type="button" class="btn-sm" onclick="togglePinnedNoteEnabled(${idx})">${item.enabled === false ? "已停用" : "啟用中"}</button>
+              <button type="button" class="btn-sm" onclick="editPinnedNoteItem(${idx})">✏️</button>
+              <button type="button" class="btn-sm" style="color:#c83e4d;" onclick="deletePinnedNoteItem(${idx})">🗑️</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // 無縫同步：顯示分級筆記中被標記為「★ 常駐」或分類為「核心設定」的項目
+      if (syncWrap) {
+        const coreNotes = (proj.lorebook || [])
+          .map((n, idx) => ({ n, idx }))
+          .filter(({ n }) => n.enabled !== false && (n.starred || (n.category || "") === "核心設定"));
+
+        if (coreNotes.length === 0) {
+          syncWrap.innerHTML = "";
+        } else {
+          syncWrap.innerHTML = `
+            <div class="pinned-core-divider">
+              <span>🔗 已自動無縫接軌的核心設定（共 ${coreNotes.length} 筆，來自下方分級筆記）</span>
+            </div>
+            <div class="pinned-list">
+              ${coreNotes.map(({ n, idx }) => `
+                <div class="pinned-item" style="background:var(--bg-surface);">
+                  <div style="flex-shrink:0;">${renderNotionCatBadge(n.category || "核心設定")}</div>
+                  <div class="pinned-item-text"><strong>${escapeHtml(n.title || "核心設定")}：</strong>${escapeHtml(n.content)}</div>
+                  <div class="pinned-item-actions">
+                    <button type="button" class="btn-sm" onclick="editLoreEntry(${idx})">✏️</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+      }
+    }
+
+    function addPinnedNoteItem() {
+      const proj = getActiveProject();
+      const input = document.getElementById("newPinnedNoteInput");
+      const text = input.value.trim();
+      if (!proj || !text) return;
+      ensureUserNotesList(proj);
+      proj.userNotesList.push({ id: "pn_" + Date.now(), text, enabled: true });
+      proj.userNotes = getActivePinnedNotesText(proj);
+      input.value = "";
+      saveLocalState(true);
+      renderPinnedNotesPanel(proj);
+    }
+
+    function editPinnedNoteItem(idx) {
+      const proj = getActiveProject();
+      if (!proj || !proj.userNotesList?.[idx]) return;
+      const updated = prompt("修改置頂鐵律：", proj.userNotesList[idx].text);
+      if (updated === null || !updated.trim()) return;
+      proj.userNotesList[idx].text = updated.trim();
+      proj.userNotes = getActivePinnedNotesText(proj);
+      saveLocalState(true);
+      renderPinnedNotesPanel(proj);
+    }
+
+    function togglePinnedNoteEnabled(idx) {
+      const proj = getActiveProject();
+      if (!proj || !proj.userNotesList?.[idx]) return;
+      proj.userNotesList[idx].enabled = proj.userNotesList[idx].enabled === false ? true : false;
+      proj.userNotes = getActivePinnedNotesText(proj);
+      saveLocalState(true);
+      renderPinnedNotesPanel(proj);
+    }
+
+    function deletePinnedNoteItem(idx) {
+      if (!confirm("確定刪除此條置頂鐵律？")) return;
+      const proj = getActiveProject();
+      if (!proj || !proj.userNotesList) return;
+      proj.userNotesList.splice(idx, 1);
+      proj.userNotes = getActivePinnedNotesText(proj);
+      saveLocalState(true);
+      renderPinnedNotesPanel(proj);
+    }
+
+    /* 3. 角色定位 Notion 彩色圓點管理 + 3 種顯示方式 */
+    function getRoleMeta(roleType) {
+      const meta = window.appState.roleMeta || {};
+      return meta[roleType] || { label: "角色", color: "gray" };
+    }
+
+    function renderRoleNotionPill(roleType) {
+      const m = getRoleMeta(roleType);
+      return `<span class="notion-pill nc-${escapeHtml(m.color)}"><span class="notion-dot"></span>${escapeHtml(m.label)}</span>`;
+    }
+
+    function setCastViewMode(mode) {
+      window.appState.castViewMode = mode;
+      saveLocalState(false);
+      renderCastSection(getActiveProject());
+    }
+
+    function openRoleCategoryModal() {
+      const list = document.getElementById("roleCategoryManagerList");
+      if (!list) return;
+      const meta = window.appState.roleMeta || {};
+      list.innerHTML = Object.keys(meta).map(key => {
+        const item = meta[key];
+        const swatches = NOTION_COLOR_PRESETS.map(p => `
+          <button type="button" class="color-swatch-btn ${item.color === p.id ? "active" : ""}"
+            style="background:${p.hex}; width:15px; height:15px;" title="${p.label}"
+            onclick="window.appState.roleMeta['${key}'].color='${p.id}'; saveLocalState(false); openRoleCategoryModal(); renderCastSection(getActiveProject());"></button>
+        `).join("");
+        return `
+          <div class="cat-manager-row">
+            <span class="notion-pill nc-${escapeHtml(item.color)}" style="padding:3px 7px;">
+              <span class="notion-dot"></span>
+            </span>
+            <input type="text" value="${escapeHtml(item.label)}"
+              onblur="if(this.value.trim()){window.appState.roleMeta['${key}'].label=this.value.trim(); saveLocalState(false); renderCastSection(getActiveProject());}"
+              onkeydown="if(event.key==='Enter'){this.blur();}" />
+            <div class="color-swatch-row">${swatches}</div>
+          </div>
+        `;
+      }).join("");
+      openModal("roleCategoryModal");
+    }
+
+    function renderCastSection(proj) {
+      const grid = document.getElementById("castGrid");
+      const filterBar = document.getElementById("castRoleFilterBar");
+      if (!grid || !proj) return;
+
+      const mode = window.appState.castViewMode || "grid";
+      grid.className = `cast-grid mode-${mode}`;
+      document.querySelectorAll(".view-mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.cmode === mode);
+      });
+
+      // 彩色圓點定位篩選列
+      if (filterBar) {
+        const presentTypes = Array.from(new Set((proj.characters || []).map(c => c.roleType || "sub")));
+        const filterItems = ["全部", ...presentTypes];
+        filterBar.innerHTML = filterItems.map(rt => {
+          if (rt === "全部") {
+            return `<button type="button" class="cat-filter-pill ${castRoleFilter === "全部" ? "active" : ""}" onclick="castRoleFilter='全部'; renderCastSection(getActiveProject());">全部 (${proj.characters.length})</button>`;
+          }
+          const m = getRoleMeta(rt);
+          const hex = (NOTION_COLOR_PRESETS.find(p => p.id === m.color) || NOTION_COLOR_PRESETS[0]).hex;
+          return `<button type="button" class="cat-filter-pill ${castRoleFilter === rt ? "active" : ""}" onclick="castRoleFilter='${rt}'; renderCastSection(getActiveProject());"><span class="notion-dot" style="background:${hex};"></span>${escapeHtml(m.label)}</button>`;
+        }).join("");
+      }
+
+      const filtered = (proj.characters || []).filter(c => castRoleFilter === "全部" || (c.roleType || "sub") === castRoleFilter);
+      grid.innerHTML = "";
+      filtered.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "char-card";
+        if (mode === "compact") {
+          card.onclick = () => openCharacterModal(c.id);
+        }
+        const avatarHtml = c.avatarUrl
+          ? `<img src="${escapeHtml(c.avatarUrl)}" class="char-avatar-lg" alt="頭像" />`
+          : `<div class="char-avatar-lg">${escapeHtml(c.name.slice(0, 1))}</div>`;
+
+        card.innerHTML = `
+          <div class="char-card-header">
+            <div class="char-card-header-inner" style="display:flex; align-items:center; gap:10px;">
+              ${avatarHtml}
+              <div>
+                <strong style="font-size:1.02rem;">${escapeHtml(c.name)}</strong>
+                <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(c.title || "")} ${c.ageHeight ? `· ${escapeHtml(c.ageHeight)}` : ""}</div>
+              </div>
+            </div>
+            ${renderRoleNotionPill(c.roleType)}
+          </div>
+          <div class="char-card-body">
+            ${(c.age || c.height) ? `<div class="char-field"><span>年齡／身高：</span>${escapeHtml([c.age, c.height].filter(Boolean).join(" ／ "))}</div>` : ""}
+            ${c.appearance ? `<div class="char-field"><span>外貌特徵：</span>${escapeHtml(c.appearance)}</div>` : ""}
+            ${c.clothing ? `<div class="char-field"><span>衣著習慣：</span>${escapeHtml(c.clothing)}</div>` : ""}
+            ${c.personality ? `<div class="char-field"><span>性格：</span>${escapeHtml(c.personality)}</div>` : ""}
+            ${c.principles ? `<div class="char-field"><span>行為準則：</span>${escapeHtml(c.principles)}</div>` : ""}
+            ${c.speechStyle ? `<div class="char-field"><span>說話口吻：</span>${escapeHtml(c.speechStyle)}</div>` : ""}
+            ${c.likesDislikes ? `<div class="char-field"><span>喜好與厭惡：</span>${escapeHtml(c.likesDislikes)}</div>` : ""}
+            ${c.skillsWeakness ? `<div class="char-field"><span>擅長與不擅長：</span>${escapeHtml(c.skillsWeakness)}</div>` : ""}
+            ${c.memorable ? `<div class="char-field"><span>記憶點：</span>${escapeHtml(c.memorable)}</div>` : ""}
+            ${c.attitude ? `<div class="char-field"><span>對主控態度：</span>${escapeHtml(c.attitude)}</div>` : ""}
+            ${c.secret ? `<div class="char-field"><span>隱藏秘密：</span>${escapeHtml(c.secret)}</div>` : ""}
+            ${Array.isArray(c.specialFields) && c.specialFields.length > 0 ? c.specialFields.map(sf => `<div class="char-field"><span>${escapeHtml(sf.topic)}：</span>${escapeHtml(sf.desc)}</div>`).join("") : ""}
+          </div>
+          <div class="char-card-foot" style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end;">
+            <button class="btn-sm" onclick="openCharacterModal('${c.id}')">✏️ 修改設定 / 頭像</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /* 4. 仿 Whif 互動式人物關係圖 (SVG) */
+    function ensureRelationGraph(proj) {
+      if (!Array.isArray(proj.relationGraph)) {
+        proj.relationGraph = [];
+      }
+    }
+
+    let selectedRelEdgeColor = "auto";
+
+    function resolveEdgeColorId(edge, charMap) {
+      if (edge.color && edge.color !== "auto") return edge.color;
+      const fromChar = charMap[edge.from];
+      if (fromChar) return getRoleMeta(fromChar.roleType).color || "gray";
+      return "gray";
+    }
+
+    function getNotionHex(colorId) {
+      const preset = NOTION_COLOR_PRESETS.find(p => p.id === colorId);
+      return preset ? preset.hex : "#9B9A97";
+    }
+
+    function renderRelEdgeColorSwatches() {
+      const wrap = document.getElementById("relEdgeColorSwatches");
+      if (!wrap) return;
+      const autoBtn = `<button type="button" class="btn-sm ${selectedRelEdgeColor === "auto" ? "btn-solid" : ""}" style="padding:2px 8px; font-size:0.75rem;" onclick="selectedRelEdgeColor='auto'; renderRelEdgeColorSwatches();">自動沿用角色色</button>`;
+      const swatches = NOTION_COLOR_PRESETS.map(p => `
+        <button type="button" class="color-swatch-btn ${selectedRelEdgeColor === p.id ? "active" : ""}"
+          style="background:${p.hex};" title="${p.label}"
+          onclick="selectedRelEdgeColor='${p.id}'; renderRelEdgeColorSwatches();"></button>
+      `).join("");
+      wrap.innerHTML = autoBtn + swatches;
+    }
+
+    function openAddRelationModal() {
+      const proj = getActiveProject();
+      if (!proj || (proj.characters || []).length < 2) {
+        alert("至少需要兩位角色才能建立關係連線喔！");
+        return;
+      }
+      const opts = proj.characters.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+      document.getElementById("relFromSelect").innerHTML = opts;
+      document.getElementById("relToSelect").innerHTML = opts;
+      if (proj.characters.length > 1) {
+        document.getElementById("relToSelect").selectedIndex = 1;
+      }
+      document.getElementById("relLabelInput").value = "";
+      selectedRelEdgeColor = "auto";
+      renderRelEdgeColorSwatches();
+      openModal("relationEdgeModal");
+    }
+
+    function saveRelationEdge() {
+      const proj = getActiveProject();
+      if (!proj) return;
+      ensureRelationGraph(proj);
+      const from = document.getElementById("relFromSelect").value;
+      const to = document.getElementById("relToSelect").value;
+      const type = document.getElementById("relTypeSelect").value;
+      const label = document.getElementById("relLabelInput").value.trim() || "相識";
+      if (from === to) {
+        alert("請選擇兩位不同的角色！");
+        return;
+      }
+      const edge = { id: "rg_" + Date.now(), from, to, type, label };
+      if (selectedRelEdgeColor !== "auto") edge.color = selectedRelEdgeColor;
+      proj.relationGraph.push(edge);
+      saveLocalState(true);
+      closeModal("relationEdgeModal");
+      renderRelationGraph();
+    }
+
+    function deleteRelationEdge(edgeId) {
+      const proj = getActiveProject();
+      if (!proj) return;
+      ensureRelationGraph(proj);
+      proj.relationGraph = proj.relationGraph.filter(e => e.id !== edgeId);
+      saveLocalState(true);
+      renderRelationGraph();
+    }
+
+    function renderRelationGraph() {
+      const proj = getActiveProject();
+      const svg = document.getElementById("relationGraphSvg");
+      const listEl = document.getElementById("relationGraphList");
+      const heading = document.getElementById("relListHeading");
+      if (!proj || !svg || !listEl) return;
+
+      ensureRelationGraph(proj);
+      const chars = proj.characters || [];
+      const edges = proj.relationGraph || [];
+      const charMap = Object.fromEntries(chars.map(c => [c.id, c]));
+
+      if (chars.length === 0) {
+        svg.innerHTML = `<text x="430" y="230" text-anchor="middle" fill="#888" font-size="14">尚未建立角色</text>`;
+        listEl.innerHTML = `<p class="hint-text">尚未建立人物關係。</p>`;
+        return;
+      }
+
+      const cx = 430, cy = 225, rx = Math.min(250, 95 + chars.length * 26), ry = 152;
+      const positions = {};
+      chars.forEach((c, idx) => {
+        const angle = -Math.PI / 2 + (2 * Math.PI * idx) / chars.length;
+        positions[c.id] = {
+          x: cx + rx * Math.cos(angle),
+          y: cy + ry * Math.sin(angle)
+        };
+      });
+
+      const connectedToSelected = new Set();
+      if (selectedRelNodeId) {
+        connectedToSelected.add(selectedRelNodeId);
+        edges.forEach(e => {
+          if (e.from === selectedRelNodeId) connectedToSelected.add(e.to);
+          if (e.to === selectedRelNodeId) connectedToSelected.add(e.from);
+        });
+      }
+
+      // 動態產生所有 Notion 分類色系的箭頭 marker
+      const markerDefs = NOTION_COLOR_PRESETS.map(p => `
+        <marker id="arrow_${p.id}" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+          <path d="M0,0 L8,3.5 L0,7 Z" fill="${p.hex}" />
+        </marker>
+        <marker id="arrowStart_${p.id}" markerWidth="9" markerHeight="9" refX="1" refY="3.5" orient="auto">
+          <path d="M8,0 L0,3.5 L8,7 Z" fill="${p.hex}" />
+        </marker>
+      `).join("");
+      const defs = `<defs>${markerDefs}</defs>`;
+
+      let edgesSvg = "";
+      let labelsSvg = "";
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+      edges.forEach((e, idx) => {
+        const p1 = positions[e.from];
+        const p2 = positions[e.to];
+        if (!p1 || !p2) return;
+
+        const isConnected = !selectedRelNodeId || e.from === selectedRelNodeId || e.to === selectedRelNodeId;
+        const dimClass = selectedRelNodeId ? (isConnected ? "highlighted" : "dimmed") : "";
+
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const nx = -dy / dist;
+        const ny = dx / dist;
+        const offsetStart = 38;
+        const x1 = p1.x + (dx / dist) * offsetStart;
+        const y1 = p1.y + (dy / dist) * offsetStart;
+        const x2 = p2.x - (dx / dist) * offsetStart;
+        const y2 = p2.y - (dy / dist) * offsetStart;
+        const curveSign = idx % 2 === 0 ? 1 : -1;
+        const curveStrength = 28 + (idx % 3) * 8;
+        const qx = (x1 + x2) / 2 + nx * curveStrength * curveSign;
+        const qy = (y1 + y2) / 2 + ny * curveStrength * curveSign;
+
+        const isBi = e.type === "bidirectional";
+        const colorId = resolveEdgeColorId(e, charMap);
+        const strokeColor = getNotionHex(colorId);
+        const dash = isBi ? "" : `stroke-dasharray="6,5"`;
+        const markerEnd = `marker-end="url(#arrow_${colorId})"`;
+        const markerStart = isBi ? `marker-start="url(#arrowStart_${colorId})"` : "";
+
+        edgesSvg += `<path class="rel-edge ${dimClass}" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${strokeColor}" stroke-width="2" ${dash} ${markerStart} ${markerEnd} />`;
+
+        const lx = 0.25 * x1 + 0.5 * qx + 0.25 * x2;
+        const ly = 0.25 * y1 + 0.5 * qy + 0.25 * y2;
+        const showLabel = !selectedRelNodeId || isConnected;
+        if (showLabel && e.label) {
+          const pillW = Math.max(54, e.label.length * 13 + 18);
+          const pillBg = isDark ? "#242424" : "#FFFFFF";
+          const pillFg = isDark ? "#F4F4F4" : "#222222";
+          labelsSvg += `
+            <g class="rel-label-group ${dimClass}">
+              <rect x="${(lx - pillW/2).toFixed(1)}" y="${(ly - 11).toFixed(1)}" width="${pillW}" height="22" rx="11" fill="${pillBg}" stroke="${strokeColor}" stroke-width="1" />
+              <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${pillFg}">${escapeHtml(e.label)}</text>
+            </g>
+          `;
+        }
+      });
+
+      let nodesSvg = "";
+      chars.forEach(c => {
+        const pos = positions[c.id];
+        const isSel = selectedRelNodeId === c.id;
+        const dimClass = selectedRelNodeId && !connectedToSelected.has(c.id) ? "dimmed" : "";
+        const roleColorHex = getNotionHex(getRoleMeta(c.roleType).color);
+        const ringColor = isSel ? roleColorHex : (isDark ? "#444" : "#DCDCDC");
+        const nameFg = isDark ? "#F4F4F4" : "#121212";
+        const subFg = isDark ? "#A6A6A6" : "#666666";
+        const clipId = `clip_${c.id.replace(/[^a-zA-Z0-9_]/g, "")}`;
+        const avatarContent = c.avatarUrl
+          ? `<clipPath id="${clipId}"><circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="29" /></clipPath>
+             <image href="${escapeHtml(c.avatarUrl)}" x="${(pos.x - 29).toFixed(1)}" y="${(pos.y - 29).toFixed(1)}" width="58" height="58" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})" />`
+          : `<circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="29" fill="${isDark ? "#2A2A2A" : "#EAEAEA"}" />
+             <text x="${pos.x.toFixed(1)}" y="${(pos.y + 6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="${nameFg}">${escapeHtml(c.name.slice(0, 1))}</text>`;
+
+        nodesSvg += `
+          <g class="rel-node ${dimClass}" onclick="selectedRelNodeId=(selectedRelNodeId==='${c.id}'?null:'${c.id}'); renderRelationGraph();">
+            <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="32" fill="${isDark ? "#1A1A1A" : "#FFFFFF"}" stroke="${ringColor}" stroke-width="${isSel ? 4 : 2.5}" />
+            ${avatarContent}
+            <text x="${pos.x.toFixed(1)}" y="${(pos.y + 49).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${nameFg}">${escapeHtml(c.name.split(/[·・]/)[0])}</text>
+            <text x="${pos.x.toFixed(1)}" y="${(pos.y + 64).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="${subFg}">${escapeHtml(getRoleMeta(c.roleType).label)}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = defs + edgesSvg + nodesSvg + labelsSvg;
+
+      // 下方關係清單
+      const visibleEdges = selectedRelNodeId
+        ? edges.filter(e => e.from === selectedRelNodeId || e.to === selectedRelNodeId)
+        : edges;
+
+      if (heading) {
+        heading.textContent = selectedRelNodeId && charMap[selectedRelNodeId]
+          ? `「${charMap[selectedRelNodeId].name}」的人物關係`
+          : `全部人物關係清單（${visibleEdges.length}）`;
+      }
+
+      if (visibleEdges.length === 0) {
+        listEl.innerHTML = `<p class="hint-text">目前尚無關係連線，可點擊右上角「＋ 新增關係連線」或「✨ AI 自動整理關係」。</p>`;
+        return;
+      }
+
+      listEl.innerHTML = visibleEdges.map(e => {
+        const cFrom = charMap[e.from];
+        const cTo = charMap[e.to];
+        if (!cFrom || !cTo) return "";
+        const isBi = e.type === "bidirectional";
+        const colorId = resolveEdgeColorId(e, charMap);
+        return `
+          <div class="rel-list-row">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span class="notion-pill nc-${escapeHtml(colorId)}" style="padding:3px 9px; font-weight:700;">${isBi ? "↔" : "→"}</span>
+              <strong>${escapeHtml(cFrom.name)}</strong>
+              <span class="hint-text">${isBi ? "與" : "對"}</span>
+              <strong>${escapeHtml(cTo.name)}</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="notion-pill nc-${escapeHtml(colorId)}"><span class="notion-dot"></span>${escapeHtml(e.label)}</span>
+              <button type="button" class="btn-sm" style="border:none; color:#c83e4d; padding:2px 6px;" onclick="deleteRelationEdge('${e.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     // 啟動應用程式並同步固定標題列高度
