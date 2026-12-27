@@ -3595,6 +3595,97 @@
       border-radius: 8px;
       gap: 8px;
     }
+
+    /* =========================================================
+       v31 升級：跨章銜接、場記同步與編號、沉浸寫作室文字統計
+       ========================================================= */
+    .scene-capsule-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scene-turn-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 99px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .turn-edited-badge {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    .writing-stats-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 14px;
+      margin-bottom: 12px;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .writing-stats-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .writing-stats-item strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .writing-stats-draft {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .sidebar-stats-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    .sidebar-stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-stats-row span {
+      color: var(--text-muted);
+    }
+
+    .sidebar-stats-row strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -3641,6 +3732,10 @@
       <button type="button" class="btn-sm" onclick="toggleWritingSidebar(false)" title="收合側欄">◂ 收合</button>
     </div>
     <div id="writingSidebarSystemSlot"></div>
+    <div class="writing-sidebar-section">
+      <div class="writing-sidebar-section-label">本章字數統計</div>
+      <div class="sidebar-stats-card" id="writingSidebarStatsCard"></div>
+    </div>
     <div class="writing-sidebar-section">
       <div class="writing-sidebar-section-label">本章工具</div>
       <button type="button" onclick="branchFromCurrentChapter(); toggleWritingSidebar(false);" title="複製目前進度建立平行故事分支">⑂ 建立分支</button>
@@ -3881,6 +3976,9 @@
       </div>
     </div>
 
+    <!-- 本章即時字數統計列 -->
+    <div class="writing-stats-strip" id="writingStatsStrip"></div>
+
     <!-- 輕量級本章寫作目標 -->
     <div class="plot-goal-bar">
       <label>
@@ -3944,6 +4042,7 @@
           </div>
 
           <div class="tool-group">
+            <span class="writing-stats-draft" id="composerDraftCount" title="本則草稿字數（不含空白）">0 字</span>
             <button class="ghost-tool-btn" id="toggleFullscreenComposerBtn" onclick="toggleComposerFullscreen()" title="放大為全螢幕書寫版面">⛶</button>
             <button class="btn-sm" id="stopStreamBtn" style="display:none; color:#c83e4d; border-color:#c83e4d;" onclick="abortCurrentStream()">⏹ 停止</button>
             <button class="circle-send-btn" id="submitTurnBtn" onclick="submitTurn()" title="推進劇情（送出）">▸▸</button>
@@ -4848,9 +4947,16 @@
           <input type="text" id="chapterEditGoal" placeholder="例如：在晚宴上揭露真相、與男主達成秘密協議..." />
         </div>
 
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group" style="margin-bottom:14px;">
           <label>平行分支標籤（選填，留空則為主線）</label>
           <input type="text" id="chapterEditBranch" placeholder="例如：暗中結盟線 / 平行分線 A" />
+        </div>
+
+        <div class="form-group" id="chapterCarryPrevGroup" style="margin-bottom:0; padding:10px 12px; border-radius:8px; background:var(--bg-main); border:1px solid var(--border-color);">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-main); margin:0;">
+            <input type="checkbox" id="chapterCarryPrev" checked style="width:auto;" />
+            <span>自動帶入上一章結尾脈絡（避免開新章斷裂、需重新餵設定）</span>
+          </label>
         </div>
       </div>
 
@@ -6009,6 +6115,24 @@
       openModal("createChoiceModal");
     }
 
+    function buildPreviousChapterBridge(prevCh) {
+      if (!prevCh || !Array.isArray(prevCh.turns) || prevCh.turns.length === 0) return "";
+      const tailTurns = prevCh.turns.slice(-3);
+      const lines = tailTurns.map(t => {
+        const role = t.speakerType === "mc" ? "主控" : (t.speakerLabel || "角色");
+        const clean = String(t.text || "").replace(/\s+/g, " ").trim();
+        return `[${role}] ${clean.slice(0, 220)}${clean.length > 220 ? "…" : ""}`;
+      });
+      const lastScene = [...prevCh.turns].reverse().find(t => t.scene)?.scene;
+      let sceneHint = "";
+      if (lastScene) {
+        const meta = [lastScene.date, lastScene.time, lastScene.weather, lastScene.location].filter(Boolean).join(" / ");
+        const details = Array.isArray(lastScene.details) ? lastScene.details.join("；") : (lastScene.attire || "");
+        sceneHint = `\n前章末場記：${meta}${details ? "｜" + details : ""}`;
+      }
+      return `承接《${prevCh.title}》結尾：\n${lines.join("\n")}${sceneHint}`;
+    }
+
     function createNewChapter() {
       const proj = getActiveProject();
       if (!proj) return;
@@ -6019,6 +6143,11 @@
       document.getElementById("chapterEditSummary").value = "";
       document.getElementById("chapterEditGoal").value = "";
       document.getElementById("chapterEditBranch").value = "";
+      const carryGroup = document.getElementById("chapterCarryPrevGroup");
+      const carryCheck = document.getElementById("chapterCarryPrev");
+      const hasPrev = proj.chapters.length > 0;
+      if (carryGroup) carryGroup.style.display = hasPrev ? "block" : "none";
+      if (carryCheck) carryCheck.checked = hasPrev;
       document.getElementById("chapterEditorDeleteBtn").style.display = "none";
       document.getElementById("chapterEditorSaveBtn").textContent = "💾 建立並進入寫作";
       openModal("chapterEditorModal");
@@ -6038,6 +6167,7 @@
       const summary = document.getElementById("chapterEditSummary").value.trim();
       const plotGoal = document.getElementById("chapterEditGoal").value.trim();
       const branchName = document.getElementById("chapterEditBranch").value.trim();
+      const carryPrev = !!document.getElementById("chapterCarryPrev")?.checked;
 
       if (!title) {
         alert("請輸入章節名稱！");
@@ -6058,20 +6188,26 @@
         renderBookshelf();
         renderWritingRoom();
       } else {
-        const prevCh = getActiveChapter();
+        const prevCh = getActiveChapter() || proj.chapters[proj.chapters.length - 1];
         const inheritedCast = prevCh?.activeCastIds
           ? [...prevCh.activeCastIds]
           : proj.characters.filter(c => c.roleType !== "mc").slice(0, 2).map(c => c.id);
+        const bridgeContext = carryPrev ? buildPreviousChapterBridge(prevCh) : "";
+        const lastScene = carryPrev && prevCh?.turns
+          ? JSON.parse(JSON.stringify([...prevCh.turns].reverse().find(t => t.scene)?.scene || null))
+          : null;
 
         const newCh = {
           id: "ch_" + Date.now(),
           order: proj.chapters.length + 1,
           title,
           branchName,
-          summary,
+          summary: summary || (prevCh?.summary ? `承接《${prevCh.title}》：${prevCh.summary}` : ""),
           plotGoal,
           goalDone: false,
           activeCastIds: inheritedCast,
+          carryPrevContext: bridgeContext,
+          inheritedScene: lastScene,
           turns: []
         };
         proj.chapters.push(newCh);
@@ -6130,6 +6266,8 @@
       document.getElementById("chapterEditSummary").value = ch.summary || "";
       document.getElementById("chapterEditGoal").value = ch.plotGoal || "";
       document.getElementById("chapterEditBranch").value = ch.branchName || "";
+      const carryGroup = document.getElementById("chapterCarryPrevGroup");
+      if (carryGroup) carryGroup.style.display = "none";
       document.getElementById("chapterEditorDeleteBtn").style.display = proj.chapters.length > 1 ? "inline-flex" : "none";
       document.getElementById("chapterEditorSaveBtn").textContent = "💾 儲存變更";
       openModal("chapterEditorModal");
@@ -6685,10 +6823,62 @@
     /* =========================================================
        渲染：沉浸寫作室（雙色台詞高亮、場記卡、在場角色勾選器、章節切換）
        ========================================================= */
+    function countNovelChars(text) {
+      return String(text || "").replace(/\s+/g, "").length;
+    }
+
+    function renderChapterStats(proj, ch) {
+      const strip = document.getElementById("writingStatsStrip");
+      const sideCard = document.getElementById("writingSidebarStatsCard");
+      const turns = ch.turns || [];
+      const totalTurns = turns.length;
+      const mcChars = turns.filter(t => t.speakerType === "mc").reduce((sum, t) => sum + countNovelChars(t.text), 0);
+      const npcChars = turns.filter(t => t.speakerType !== "mc").reduce((sum, t) => sum + countNovelChars(t.text), 0);
+      const totalChars = mcChars + npcChars;
+      const avgChars = totalTurns > 0 ? Math.round(totalChars / totalTurns) : 0;
+
+      const curIdx = proj.chapters.findIndex(c => c.id === ch.id);
+      const prevCh = curIdx > 0 ? proj.chapters[curIdx - 1] : null;
+      const prevChars = prevCh ? (prevCh.turns || []).reduce((sum, t) => sum + countNovelChars(t.text), 0) : 0;
+      const diffText = prevCh
+        ? (totalChars - prevChars >= 0 ? `+${(totalChars - prevChars).toLocaleString()}` : `${(totalChars - prevChars).toLocaleString()}`)
+        : "首章";
+
+      if (strip) {
+        strip.innerHTML = `
+          <div class="writing-stats-items">
+            <span>本章 <strong>${totalChars.toLocaleString()}</strong> 字</span>
+            <span>·</span>
+            <span><strong>${totalTurns}</strong> 則</span>
+            <span>·</span>
+            <span>主控 <strong>${mcChars.toLocaleString()}</strong></span>
+            <span>/</span>
+            <span>AI <strong>${npcChars.toLocaleString()}</strong></span>
+            <span>·</span>
+            <span>均 <strong>${avgChars}</strong> 字/則</span>
+          </div>
+          <div class="writing-stats-items">
+            <span>較前章 <strong>${diffText}</strong></span>
+          </div>
+        `;
+      }
+
+      if (sideCard) {
+        sideCard.innerHTML = `
+          <div class="sidebar-stats-row"><span>本章總字數</span><strong>${totalChars.toLocaleString()} 字</strong></div>
+          <div class="sidebar-stats-row"><span>訊息則數</span><strong>${totalTurns} 則</strong></div>
+          <div class="sidebar-stats-row"><span>主控 / AI</span><strong>${mcChars.toLocaleString()} / ${npcChars.toLocaleString()}</strong></div>
+          <div class="sidebar-stats-row"><span>平均每則</span><strong>${avgChars} 字</strong></div>
+          <div class="sidebar-stats-row"><span>較上一章</span><strong>${diffText}</strong></div>
+        `;
+      }
+    }
+
     function renderWritingRoom() {
       const proj = getActiveProject();
       const ch = getActiveChapter();
       if (!proj || !ch) return;
+      renderChapterStats(proj, ch);
 
       // 更新收合狀態下左下角「✎ 撰寫」按鈕的劇本與章節提示
       const floatLabel = document.getElementById("floatingStoryLabel");
@@ -6794,6 +6984,7 @@
         const formattedHtml = formatNovelParagraphs(turn.text, isMc, !!turn.isStreaming);
 
         let capsuleHtml = "";
+        const turnBadge = `<span class="scene-turn-badge">本章第 ${index + 1} 則 · ${countNovelChars(turn.text)} 字</span>`;
         if (!isMc && turn.scene && window.appState.prefs.showCapsule === "show") {
           const s = turn.scene;
           if (s.date || Array.isArray(s.details)) {
@@ -6807,21 +6998,35 @@
               .join("");
             capsuleHtml = `
               <div class="scene-capsule">
-                <div>${topParts.join(" ｜ ")}</div>
+                <div class="scene-capsule-top">
+                  <div>${topParts.join(" ｜ ")}</div>
+                  ${turnBadge}
+                </div>
                 ${s.location ? `<div>地點：${escapeHtml(s.location)}</div>` : ""}
                 ${charLines}
               </div>
             `;
           } else {
-            // 相容舊版存檔格式（自動移除季節字樣）
             const legacyMeta = String(s.time || "").replace(/\s*[|｜]\s*[春夏秋冬]季?/g, "").trim();
             capsuleHtml = `
               <div class="scene-capsule">
-                <div>${escapeHtml(legacyMeta)}${s.location ? ` ｜ 地點：${escapeHtml(s.location)}` : ""}</div>
+                <div class="scene-capsule-top">
+                  <div>${escapeHtml(legacyMeta)}${s.location ? ` ｜ 地點：${escapeHtml(s.location)}` : ""}</div>
+                  ${turnBadge}
+                </div>
                 ${s.attire ? `<div>＊${escapeHtml(s.attire)}</div>` : ""}
               </div>
             `;
           }
+        } else if (!isMc && window.appState.prefs.showCapsule === "show") {
+          capsuleHtml = `
+            <div class="scene-capsule">
+              <div class="scene-capsule-top">
+                <span>尚未記錄環境場記</span>
+                ${turnBadge}
+              </div>
+            </div>
+          `;
         }
 
         const isLastTurn = index === ch.turns.length - 1;
@@ -6845,6 +7050,8 @@
           <div class="turn-speaker-label">
             ${speakerAvatar}
             <span>${escapeHtml(speakerDisplay)}</span>
+            <span class="scene-turn-badge" style="padding:0 6px; font-size:0.7rem;">第 ${index + 1} 則</span>
+            ${turn.manuallyEdited ? `<span class="turn-edited-badge">已手動修訂</span>` : ""}
             ${turn.isStreaming ? `<span style="font-size:0.72rem; opacity:0.75;">● 即時書寫中</span>` : ""}
           </div>
           <div class="turn-text" id="turn-text-${turn.id}">${formattedHtml}</div>
@@ -6954,15 +7161,69 @@
       `;
     }
 
-    function saveEditTurn(turnId) {
-      const ch = getActiveChapter();
-      const turn = ch.turns.find(t => t.id === turnId);
-      const newVal = document.getElementById(`edit-area-${turnId}`).value.trim();
-      if (turn && newVal) {
-        turn.text = newVal;
-        saveLocalState(true);
+    function syncSceneDetailsWithEditedText(turn, proj, ch) {
+      if (!turn || turn.speakerType === "mc" || !turn.scene) return;
+      const text = turn.text || "";
+      const locMatch = text.match(/(?:在|來到|走進|回到|位於)([^，。！？\n]{2,14})(?:裡|內|中|前|旁)?/);
+      if (locMatch && locMatch[1]) {
+        turn.scene.location = locMatch[1].trim();
       }
+      if (Array.isArray(turn.scene.details) && turn.scene.details.length > 0) {
+        const clothMatch = text.match(/(?:穿著|換上|披著|一襲)([^，。！？\n]{2,14})/);
+        if (clothMatch) {
+          const firstLine = turn.scene.details[0];
+          const charPrefix = firstLine.split("｜")[0] || "＊主控";
+          const restTail = firstLine.split("｜").slice(2).join("｜") || "依修改後內文推進中";
+          turn.scene.details[0] = `${charPrefix}｜衣著：${clothMatch[1].trim()}｜${restTail}`;
+        }
+      }
+    }
+
+    async function saveEditTurn(turnId) {
+      const proj = getActiveProject();
+      const ch = getActiveChapter();
+      const turn = ch?.turns.find(t => t.id === turnId);
+      const newVal = document.getElementById(`edit-area-${turnId}`)?.value.trim();
+      if (!turn || !newVal) {
+        renderWritingRoom();
+        return;
+      }
+      turn.text = newVal;
+      turn.manuallyEdited = true;
+      syncSceneDetailsWithEditedText(turn, proj, ch);
+      saveLocalState(true);
       renderWritingRoom();
+
+      if (turn.speakerType !== "mc" && localStorage.getItem("mozhu_gemini_api_key")) {
+        const refreshScene = confirm("內文與場記字數已同步更新！是否要讓 AI 依你修改後的內文重新推算這則的「場記卡（地點／衣著／動態）」？");
+        if (refreshScene) {
+          try {
+            const sys = `你是小說場記助手。請根據這段已修改的小說正文與既有場記，輸出單行 JSON：{"date":"","time":"","weather":"","location":"","details":["＊角色｜衣著：...｜在哪裡、做什麼"]}。禁止出現季節字樣。`;
+            const raw = await callGeminiSimple(
+              sys,
+              [{ role: "user", parts: [{ text: `既有場記：${JSON.stringify(turn.scene || {})}\n\n修改後正文：${newVal.slice(0, 2500)}` }] }],
+              true
+            );
+            if (raw) {
+              const cleaned = raw.replace(/```json|```/gi, "").trim();
+              const parsed = JSON.parse(cleaned);
+              if (parsed && typeof parsed === "object") {
+                turn.scene = {
+                  date: parsed.date || turn.scene?.date || "",
+                  time: parsed.time || turn.scene?.time || "",
+                  weather: parsed.weather || turn.scene?.weather || "",
+                  location: parsed.location || turn.scene?.location || "",
+                  details: Array.isArray(parsed.details) && parsed.details.length > 0 ? parsed.details : (turn.scene?.details || [])
+                };
+                saveLocalState(true);
+                renderWritingRoom();
+              }
+            }
+          } catch (err) {
+            console.warn("場記重算略過：", err);
+          }
+        }
+      }
     }
 
     function deleteTurn(turnId) {
@@ -7035,6 +7296,12 @@
       prompt += `- 每當劇情推進到需要主控做出反應、回答問題或決定去留的時刻，你必須立刻停筆，把舞台交還給作者接寫，絕不可越俎代庖替主控接戲或收尾。\n\n`;
 
       prompt += `【作品與世界觀】\n作品：《${proj.title}》${proj.preference ? "（情感取向：" + proj.preference + "）" : ""}\n背景：${proj.worldBackground || ""}\n當前局勢：${proj.currentSituation || ""}\n`;
+      if (ch.carryPrevContext) {
+        prompt += `\n【跨章節銜接脈絡（必須延續，不可跳回舊設定）】\n${ch.carryPrevContext}\n`;
+      }
+      if (ch.summary) {
+        prompt += `\n【本章綱要】${ch.summary}\n`;
+      }
 
       const activePinned = getActivePinnedNotesText(proj);
       if (activePinned) {
@@ -9124,8 +9391,19 @@
       }
     });
 
+    const composerInputEl = document.getElementById("composerInput");
+    const updateDraftCounter = () => {
+      const el = document.getElementById("composerDraftCount");
+      if (!el || !composerInputEl) return;
+      el.textContent = `${countNovelChars(composerInputEl.value)} 字`;
+    };
+    if (composerInputEl) {
+      composerInputEl.addEventListener("input", updateDraftCounter);
+    }
+
     // 啟動應用程式並同步固定標題列高度
     initApp();
+    updateDraftCounter();
     syncStickyHeaderOffset();
     const topbarEl = document.querySelector('.topbar');
     if (topbarEl && window.ResizeObserver) {
